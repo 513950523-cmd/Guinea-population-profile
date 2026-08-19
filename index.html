@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>几内亚消费者地图 · 人群分层 × 价位段适配</title>
+<style>
+:root{
+  --bg:#f4f6f9; --card:#ffffff; --ink:#16202c; --ink2:#4a5b6e; --ink3:#8595a6;
+  --line:#e2e8f0; --accent:#0f6fb8; --accent2:#0aa2a2; --warm:#e8833a; --red:#d64545;
+  --l1:#94a3b8; --l2:#5b93c9; --l3:#0f6fb8; --l4:#0aa2a2; --l5:#e8833a; --l6:#b5453e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Segoe UI",Roboto,sans-serif;
+  font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 22px 70px}
+
+/* header */
+.hero{background:linear-gradient(118deg,#0d3b5c 0%,#0f6fb8 52%,#0aa2a2 100%);
+  border-radius:16px;padding:32px 34px;color:#fff;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-70px;top:-90px;width:320px;height:320px;
+  background:radial-gradient(circle,rgba(255,255,255,.16),transparent 68%);border-radius:50%}
+.hero h1{font-size:29px;font-weight:800;letter-spacing:.5px}
+.hero .sub{margin-top:9px;font-size:14.5px;color:#d5ecfa;max-width:940px}
+.hero .meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:9px}
+.chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.26);
+  border-radius:20px;padding:5px 14px;font-size:12.5px}
+
+/* nav */
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+.nav button{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 15px;
+  font-size:13px;color:var(--ink2);cursor:pointer;font-family:inherit;transition:.16s}
+.nav button:hover{border-color:var(--accent);color:var(--accent)}
+.nav button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.nav button.calbtn{border-color:#e8b483;color:#a8560f;font-weight:600;background:#fff8f1}
+.nav button.calbtn:hover{border-color:#e8833a;color:#a8560f}
+.nav button.calbtn.on{background:#e8833a;border-color:#e8833a;color:#fff}
+
+section{display:none;animation:fi .25s ease}
+section.on{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:22px 24px;margin-bottom:18px;box-shadow:0 1px 3px rgba(20,40,70,.05)}
+.card h2{font-size:19px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:9px}
+.card h2 .no{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;
+  width:27px;height:27px;border-radius:8px;display:inline-flex;align-items:center;
+  justify-content:center;font-size:13px;font-weight:700;flex:0 0 auto}
+.card h3{font-size:15.5px;font-weight:700;margin:20px 0 9px;color:var(--ink);
+  padding-left:10px;border-left:3px solid var(--accent2)}
+.lead{color:var(--ink2);font-size:13.5px;margin-bottom:14px}
+.note{background:#fff8ec;border:1px solid #f4dfc0;border-radius:9px;padding:11px 14px;
+  font-size:12.5px;color:#7a5620;margin-top:12px}
+.note b{color:#8a4b12}
+
+table{width:100%;border-collapse:collapse;font-size:12.9px;margin-top:6px}
+th{background:#eef3f8;color:var(--ink2);font-weight:700;text-align:left;padding:9px 10px;
+  border-bottom:2px solid #d7e2ec;white-space:nowrap;font-size:12.4px}
+td{padding:9px 10px;border-bottom:1px solid #eef1f5;vertical-align:top}
+tbody td:first-child{white-space:nowrap}
+.mx tbody td:first-child{white-space:normal}
+tbody tr:hover{background:#f7fafd}
+.tw{overflow-x:auto}
+
+.tag{display:inline-block;padding:2px 8px;border-radius:5px;font-size:11.4px;font-weight:600;
+  white-space:nowrap}
+.t-org{background:#fdecdc;color:#a8560f}
+.t-tgt{background:#e0f1ee;color:#0a7570}
+.t-rad{background:#e6eefa;color:#1a5aa8}
+.t-est{background:#f0f2f5;color:#7b8794;font-weight:500}
+.t-real{background:#e7f5ea;color:#1d7a3c;font-weight:500}
+
+/* layer bars */
+.layer{display:grid;grid-template-columns:158px 1fr;gap:14px;align-items:center;
+  padding:11px 0;border-bottom:1px solid #eef1f5}
+.layer:last-child{border:none}
+.lname{font-weight:700;font-size:13.5px}
+.lname small{display:block;font-weight:400;color:var(--ink3);font-size:11.5px;margin-top:2px}
+.ltrack{display:grid;grid-template-columns:minmax(0,1fr) 268px;gap:14px;align-items:center}
+.lbox{background:#f1f4f7;border-radius:6px;height:22px;overflow:hidden}
+.lbox i{display:block;height:100%;border-radius:6px;min-width:5px}
+.ltxt{font-size:12.4px;color:var(--ink2);font-weight:600;white-space:nowrap}
+@media(max-width:860px){.ltrack{grid-template-columns:1fr}}
+
+/* matrix */
+.mx{border-collapse:separate;border-spacing:3px;font-size:12px;min-width:1000px}
+.mx th{background:transparent;border:none;padding:6px 4px;text-align:center;font-size:11.8px;
+  color:var(--ink2);line-height:1.35;white-space:normal}
+.mx th.rowh{text-align:left;width:172px}
+.mx td{border:none;border-radius:7px;text-align:center;padding:10px 5px;font-weight:600;
+  color:#fff;font-size:11.8px;line-height:1.35}
+.h0{background:#f0f2f5;color:#aab4bf!important;font-weight:400}
+.h1{background:#cfe0ee;color:#3b6a90!important}
+.h2{background:#8fbcdd;color:#0d3b5c!important}
+.h3{background:#3d8fc8}
+.h4{background:#0f6fb8}
+.h5{background:#0d5b8f}
+.mx td small{display:block;font-weight:400;font-size:10.5px;opacity:.88;margin-top:2px}
+.mxleg{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--ink2)}
+.mxleg i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:5px;
+  vertical-align:-2px}
+
+/* segment cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(325px,1fr));gap:14px}
+.seg{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 17px;
+  border-top:4px solid var(--accent)}
+.seg .sh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.seg .st{font-size:15px;font-weight:800}
+.seg .ss{font-size:11.8px;color:var(--ink3);margin-top:2px}
+.seg dl{margin-top:11px;font-size:12.5px}
+.seg dt{color:var(--ink3);font-size:11.4px;margin-top:8px;font-weight:600;letter-spacing:.3px}
+.seg dd{color:var(--ink);margin-top:1px}
+.score{display:flex;gap:5px;margin-top:3px;align-items:center}
+.score b{font-size:11.5px;color:var(--ink2);font-weight:600;width:52px}
+.bar{flex:1;height:7px;background:#eef1f5;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.score span{font-size:11px;color:var(--ink3);width:26px;text-align:right}
+
+/* three rings */
+.rings{display:flex;flex-direction:column;gap:0;max-width:820px;margin:8px auto}
+.ring{border:2px solid;border-radius:12px;padding:14px 18px;margin:0 auto;width:100%;
+  position:relative}
+.ring.r3{border-color:#bcd3ea;background:#f4f9fd}
+.ring.r2{border-color:#8ed0cb;background:#effaf9;margin-top:12px}
+.ring.r1{border-color:#f0b783;background:#fff6ee;margin-top:12px}
+.ring h4{font-size:14.5px;font-weight:800;margin-bottom:4px}
+.ring p{font-size:12.6px;color:var(--ink2)}
+
+/* quadrant */
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.q{border-radius:12px;padding:16px 18px;border:1px solid var(--line)}
+.q h4{font-size:15px;font-weight:800;margin-bottom:6px}
+.q p{font-size:12.6px;color:var(--ink2)}
+.q ul{margin:8px 0 0 17px;font-size:12.4px;color:var(--ink2)}
+.q li{margin-bottom:3px}
+.qa{background:#fff6ee;border-color:#f2c69c}
+.qb{background:#eef7f6;border-color:#a9d9d4}
+.qc{background:#f4f9fd;border-color:#c2d9ec}
+.qd{background:#f7f8f9;border-color:#e0e4e8}
+
+/* delta */
+.delta{border-left:4px solid var(--warm);background:#fffaf5;border-radius:0 11px 11px 0;
+  padding:14px 17px;margin-bottom:12px}
+.delta h4{font-size:14.5px;font-weight:800;margin-bottom:5px;color:#8a4b12}
+.delta .chain{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:9px 0;font-size:12px}
+.delta .chain span{background:#fff;border:1px solid #f0d5b8;border-radius:7px;padding:5px 11px;
+  color:#7a5620;font-weight:600}
+.delta .chain em{color:#c79155;font-style:normal;font-weight:700}
+.delta p{font-size:12.7px;color:var(--ink2)}
+.op{background:#fff;border:1px dashed #e0b98f;border-radius:8px;padding:9px 12px;margin-top:9px;
+  font-size:12.5px;color:#16202c}
+.op b{color:#a8560f}
+
+.steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 14px}
+.steps .s{background:#eef3f8;border:1px solid #d7e2ec;border-radius:9px;padding:8px 13px;
+  font-size:12.4px;color:var(--ink2)}
+.steps .s b{display:block;color:var(--accent);font-size:12.8px}
+.steps .ar{color:#b5c3d0;font-weight:700}
+
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:11px;margin-top:4px}
+.kv{background:#f7fafd;border:1px solid #e4edf5;border-radius:10px;padding:13px 15px}
+.kv .n{font-size:22px;font-weight:800;color:var(--accent);line-height:1.15}
+.kv .l{font-size:11.8px;color:var(--ink2);margin-top:3px}
+.kv .x{font-size:10.8px;color:var(--ink3);margin-top:2px}
+
+/* occupation panorama */
+.rhy{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:10px;margin:8px 0 4px}
+.ry{background:#f7fafd;border:1px solid #e4edf5;border-radius:10px;padding:12px 14px}
+.ry b{display:block;font-size:14px;color:var(--accent);font-weight:800}
+.ry span{display:block;font-size:11.8px;color:var(--ink2);margin-top:4px;line-height:1.5}
+.ry i{display:block;font-size:11.3px;color:var(--ink3);font-style:normal;margin-top:6px;
+  padding-top:6px;border-top:1px dashed #dde5ee}
+.lyh{border-radius:11px;padding:13px 18px;color:#fff;margin-bottom:12px}
+.lyt{font-size:16px;font-weight:800;letter-spacing:.3px}
+.lym{font-size:12.4px;color:rgba(255,255,255,.92);margin-top:3px}
+.sm{font-size:11.3px;color:var(--ink3);font-weight:400}
+.ins{background:#f4f9fd;border-left:3px solid var(--accent);border-radius:0 9px 9px 0;
+  padding:11px 15px;font-size:12.7px;color:var(--ink2);margin-top:13px}
+.ins b{color:var(--ink)}
+/* calibrator */
+.cal{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px;margin:6px 0 4px}
+.cal label{display:block;font-size:11.6px;color:var(--ink3);font-weight:600;margin-bottom:4px}
+.cal input{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;
+  font-size:14px;font-family:inherit;color:var(--ink);font-weight:700;background:#fbfdff}
+.cal input:focus{outline:none;border-color:var(--accent);background:#fff}
+table.ed input{width:100%;border:1px solid #dde5ee;border-radius:6px;padding:5px 7px;
+  font-size:12.6px;font-family:inherit;color:var(--ink);background:#fbfdff;text-align:right}
+table.ed input.txt{text-align:left;font-weight:600}
+table.ed input:focus{outline:none;border-color:var(--accent);background:#fff}
+table.ed td{padding:5px 6px}
+.btn{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px 15px;
+  font-size:12.8px;font-family:inherit;cursor:pointer;font-weight:600;transition:.15s}
+.btn:hover{filter:brightness(1.08)}
+.btn.gh{background:#fff;color:var(--ink2);border:1px solid var(--line)}
+.btn.gh:hover{border-color:var(--accent);color:var(--accent)}
+.btn.del{background:#fdeaea;color:#b93b3b;padding:4px 9px;font-size:11.5px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.saved{font-size:11.8px;color:#1d7a3c;opacity:0;transition:.3s}
+.saved.on{opacity:1}
+.gbar{background:#f1f4f7;border-radius:5px;height:16px;overflow:hidden;min-width:60px}
+.gbar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#0f6fb8,#0aa2a2)}
+.gbar.own i{background:linear-gradient(90deg,#e8833a,#d9a13c)}
+.dlt{font-weight:700;font-size:12.4px}
+.dlt.up{color:#1d7a3c}.dlt.dn{color:#c0392b}.dlt.eq{color:var(--ink3);font-weight:500}
+.sumcard{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:11px;margin-top:6px}
+.sc{border-radius:11px;padding:14px 16px;border:1px solid var(--line);background:#f7fafd}
+.sc .t{font-size:12px;color:var(--ink2);font-weight:700}
+.sc .v{font-size:23px;font-weight:800;color:var(--accent);margin-top:3px;line-height:1.2}
+.sc .d{font-size:11.6px;color:var(--ink3);margin-top:3px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.src{font-size:11.6px;color:var(--ink3);line-height:1.9}
+.src b{color:var(--ink2)}
+footer{text-align:center;color:var(--ink3);font-size:11.8px;margin-top:26px;padding-top:16px;
+  border-top:1px solid var(--line)}
+@media(max-width:760px){
+  .quad{grid-template-columns:1fr}
+  .layer{grid-template-columns:1fr}
+  .hero h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hero">
+  <h1>几内亚消费者地图</h1>
+  <div class="sub">基于「用户洞察 GTM 操盘」四阶段方法论 · 社会分层底座 × 价位段前置约束 × 三圈作战单元 × Delta 人心机会。<br>
+  服务于 TECNO / Infinix 几内亚国家盘：底部守量（$80–130）· 腰部抢量（$130–200）· 中高端要利（$250+）。</div>
+  <div class="meta">
+    <span class="chip">2026年7月版</span>
+    <span class="chip">人口 1,752万（RGPH-4）</span>
+    <span class="chip">城镇化 38.7%</span>
+    <span class="chip">1 USD ≈ 8,750 GNF</span>
+    <span class="chip">智能机年大盘 ≈ 80万台</span>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="on" data-t="s0">方法论锚</button>
+  <button data-t="s1">① 分层底座</button>
+  <button data-t="s10">①c 职业全景</button>
+  <button data-t="s2">② 人群×价位段地图</button>
+  <button data-t="s3">③ 八大作战人群</button>
+  <button data-t="s4">④ 三圈与分盘</button>
+  <button data-t="s5">⑤ 四象限资源分配</button>
+  <button data-t="s6">⑥ Delta 人心机会</button>
+  <button data-t="s7">⑦ 落地打法表</button>
+  <button data-t="s9" class="calbtn">◉ 容量校准器</button>
+  <button data-t="s8">数据来源</button>
+</div>
+
+<!-- ============ S0 方法论 ============ -->
+<section id="s0" class="on">
+  <div class="card">
+    <h2><span class="no">0</span>方法论锚：这张地图是怎么画出来的</h2>
+    <p class="lead">完全沿用课程「阶段一 · 基础方法论」的作业流程，不自创框架。核心原则：<b>价位段是消费者地图的根本约束，脱离它讨论人群，所有结论失真。</b></p>
+
+    <h3>五步 AI 对话法（从社会结构 → 人心机会）</h3>
+    <div class="steps">
+      <div class="s"><b>① 分层比例</b>各阶层人口占比</div><span class="ar">→</span>
+      <div class="s"><b>② 典型职业</b>每层代表性职业</div><span class="ar">→</span>
+      <div class="s"><b>③ 职业全景</b>生活/消费全貌</div><span class="ar">→</span>
+      <div class="s"><b>④ 结构变量</b>正在变化的信号</div><span class="ar">→</span>
+      <div class="s"><b>⑤ 人心机会</b>未被满足的诉求</div>
+    </div>
+
+    <h3>目标群体四道筛子</h3>
+    <div class="tw"><table>
+      <thead><tr><th>筛子</th><th>课程要求</th><th>本图的几内亚落地</th></tr></thead>
+      <tbody>
+        <tr><td><b>① 价位段（前置基础）</b></td><td>先定价位段，再谈人群</td><td>先切出 6 个价位段（功能机 $8–25 → 高端 $400+），所有人群必须挂到价位段上</td></tr>
+        <tr><td><b>② MECE</b></td><td>相互独立、完全穷尽</td><td>用<b>客观三维</b>切分：现金流来源 × 城乡/矿区 × 月可支配收入。不用"时尚追求者""品质生活家"这类交叉标签（华为1.0教训）</td></tr>
+        <tr><td><b>③ 真实需求合集</b></td><td>群体内需求要能收敛</td><td>每层收敛到 1–2 个 KBF（关键购买因素），来自 CN6c 首销 38 份问卷 + 渠道观察</td></tr>
+        <tr><td><b>④ 浓度 + 辐射性</b></td><td>原点群体 ≥ 10万基本基数</td><td>只有满足 ≥10万且有社会话语权的群体，才被列为"原点用户"</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>华为 2.0 经验的迁移：极简三维扫描</h3>
+    <p class="lead">华为 1.0 用形容词标签失败，2.0 回归「年龄 × 价位段 × 性别」三维扫描成功。几内亚市场的对应三维是：</p>
+    <div class="kpi">
+      <div class="kv"><div class="n">现金流来源</div><div class="l">农业 / 非正规 / 矿业 / 领薪 / 经商 / 侨汇</div><div class="x">替代"职业标签"，因 77–80% 就业为非正规</div></div>
+      <div class="kv"><div class="n">价位段</div><div class="l">6 档，$8 → $400+</div><div class="x">根本约束，前置</div></div>
+      <div class="kv"><div class="n">地理浓度</div><div class="l">科纳克里 / 康康-西吉里 / 博凯 / 拉贝 / 县域农村</div><div class="x">矿区形成"现金孤岛"，必须单列</div></div>
+    </div>
+    <div class="note"><b>数据口径提醒：</b>本图的人口分层比例、价位段容量为<b>建模估算</b>（基于世行贫困线分布 + 收入调查 + 你的国家盘 80万台基线），标注 <span class="t-est">估算</span>；官方/机构实测数据标注 <span class="t-real">实测</span>。建议用你手上的逐机型 SO/激活数据回校准第 ② 页的价位段容量。</div>
+  </div>
+</section>
+
+<!-- ============ S1 分层底座 ============ -->
+<section id="s1">
+  <div class="card">
+    <h2><span class="no">1</span>底座：几内亚就业人口六层结构</h2>
+    <p class="lead">课程用韦伯三要素（经济·权力·声望）划六层。几内亚的现实是：<b>非正规经济占活跃人口 77.4%，领薪劳动者仅占劳动力 8.5%</b>（<a href="https://www.ecofinagency.com/news-services/1512-51410-guinea-employment-rate-hits-52-as-informality-dominates-labour-market" target="_blank">Ecofin Agency</a>；<a href="https://documents1.worldbank.org/curated/en/259311613547124114/txt/Main-Report.txt" target="_blank">世界银行</a>），所以分层的主轴不是"职位"，而是<b>现金流的稳定性与来源</b>。</p>
+
+    <div style="margin-top:16px">
+      <div class="layer"><div class="lname">L1 贫困层<small>农村自给型</small></div>
+        <div class="ltrack"><div class="lbox"><i style="background:var(--l1);width:46%"></i></div>
+        <div class="ltxt">≈ 46% · 约 800 万人 · 月现金 &lt; $30</div></div></div>
+      <div class="layer"><div class="lname">L2 温饱层<small>城乡非正规谋生</small></div>
+        <div class="ltrack"><div class="lbox"><i style="background:var(--l2);width:29%"></i></div>
+        <div class="ltxt">≈ 29% · 约 510 万人 · 月 $30–90</div></div></div>
+      <div class="layer"><div class="lname">L3 小康层<small>领薪基层 + 活跃个体户</small></div>
+        <div class="ltrack"><div class="lbox"><i style="background:var(--l3);width:17%"></i></div>
+        <div class="ltxt">≈ 17% · 约 300 万人 · 月 $90–200</div></div></div>
+      <div class="layer"><div class="lname">L4 中产层<small>专业人士 / 小微业主</small></div>
+        <div class="ltrack"><div class="lbox"><i style="background:var(--l4);width:6.5%"></i></div>
+        <div class="ltxt">≈ 6.5% · 约 114 万人 · 月 $200–450</div></div></div>
+      <div class="layer"><div class="lname">L5 富裕层<small>大商户 / 矿业中高管</small></div>
+        <div class="ltrack"><div class="lbox"><i style="background:var(--l5);width:1.3%"></i></div>
+        <div class="ltxt">≈ 1.3% · 约 23 万人 · 月 $450–1,500</div></div></div>
+      <div class="layer"><div class="lname">L6 大资产层<small>矿业资本 / 政商精英</small></div>
+        <div class="ltrack"><div class="lbox"><i style="background:var(--l6);width:0.2%"></i></div>
+        <div class="ltxt">≈ 0.2% · 约 3.5 万人 · 月 $1,500+</div></div></div>
+    </div>
+
+    <div class="note">校验：世行 $3.65/天贫困线以下约 46.5–52%（对应 L1），$6.85/天以下约 86.8%（对应 L1+L2+部分 L3），与本分层基本吻合（<a href="https://documents1.worldbank.org/curated/en/099023301062512700/pdf/IDU-9594336c-a66f-49cc-9bf9-086a3223cf60.pdf" target="_blank">World Bank Poverty &amp; Equity Brief</a>）。人口基数用 RGPH-4 普查 1,752 万（<a href="https://guineenews.org/2026/02/25/rgph-4-en-guinee-les-premiers-chiffres-devoilent-un-pays-jeune-et-en-pleine-expansion/" target="_blank">Guinéenews</a>）。</div>
+  </div>
+
+  <div class="card">
+    <h2><span class="no">1b</span>每层的职业全景与手机消费能力</h2>
+    <div class="tw"><table>
+      <thead><tr>
+        <th>层级</th><th>典型职业</th><th>月收入（USD / GNF）</th><th>手机预算上限</th>
+        <th>换机周期</th><th>现有存量机</th><th>付款方式</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><b style="color:var(--l1)">L1 贫困</b></td>
+          <td>自给型小农、农忙零工、家庭无酬劳动、儿童/老人</td>
+          <td>&lt;$30 ／ &lt;26万 GNF<br><span class="t-est">估算</span></td>
+          <td>$8–25</td><td>4–6 年（用到坏）</td>
+          <td>功能机（T-series / itel）、家庭共用</td><td>全款现金</td>
+        </tr>
+        <tr>
+          <td><b style="color:var(--l2)">L2 温饱</b></td>
+          <td>摩的司机（净 $35–40）、市场小贩、建筑零工、家政、艺采金矿工（$35–50，波动大）</td>
+          <td>$30–90 ／ 26–79万 GNF<br><span class="t-real">实测·案例</span></td>
+          <td>$50–110</td><td>3–4 年</td>
+          <td>二手安卓、入门 POP / itel、部分仍双持功能机</td><td>现金 / 小额赊账</td>
+        </tr>
+        <tr>
+          <td><b style="color:var(--l3)">L3 小康</b></td>
+          <td>小学/中学教师（$69–208）、护士（$92–173）、C/B类公务员（$52–173）、出租/物流司机（$210–290）、店铺零售商、电信一线</td>
+          <td>$90–200 ／ 79–175万 GNF<br><span class="t-real">实测·薪资指南</span></td>
+          <td>$100–170</td><td>2.5–3 年</td>
+          <td>Samsung A06/A07/A17、Tecno POP/Spark、Infinix Smart/Hot</td><td>现金为主 + Orange Money</td>
+        </tr>
+        <tr>
+          <td><b style="color:var(--l4)">L4 中产</b></td>
+          <td>大学教师（$230–404）、全科医生（$208–323）、A类公务员（$138–288）、银行/电信中层、NGO本地雇员、小微企业主、正规矿业员工（EITI 黄金业年均 $3,108 ≈ 月 $259）</td>
+          <td>$200–450 ／ 175–394万 GNF<br><span class="t-real">实测·EITI/薪资指南</span></td>
+          <td>$250–380</td><td>2–2.5 年</td>
+          <td>Samsung A17/A37（迪拜水货）、Camon 系列、二手 iPhone</td><td>现金 + 银行卡 + 分期意愿强</td>
+        </tr>
+        <tr>
+          <td><b style="color:var(--l5)">L5 富裕</b></td>
+          <td>专科医生（$288–461）、大型进出口贸易商、矿业中高管、高级公务员、连锁店主</td>
+          <td>$450–1,500 ／ 394–1,313万 GNF<br><span class="t-est">估算</span></td>
+          <td>$400–800</td><td>1.5–2 年</td>
+          <td>Samsung 旗舰、iPhone（新/翻新）</td><td>银行卡 / 美元现金</td>
+        </tr>
+        <tr>
+          <td><b style="color:var(--l6)">L6 大资产</b></td>
+          <td>矿业资本方、政要、外资高管、大型财团业主</td>
+          <td>$1,500+<br><span class="t-est">估算</span></td>
+          <td>$800+</td><td>1–1.5 年（跟发布）</td>
+          <td>iPhone Pro / Galaxy S Ultra</td><td>境外购买为主</td>
+        </tr>
+      </tbody>
+    </table></div>
+    <div class="note">关键约束：几内亚家庭<b>食品支出占总支出 56.7%</b>（农村 59.4%、科纳克里 52.4%，<a href="https://www.stat-guinee.org/images/Documents/Publications/INS/rapports_enquetes/INS_Rapport_Final_EHCVM%20GUINEE_01_03_2021.pdf" target="_blank">INS EHCVM 调查</a>）。恩格尔系数高企 → L1/L2 可支配于手机的空间极小，价格敏感度是全世界最高的量级之一。叠加流量资费约 <b>$4.6–5.2/GB</b>（<a href="https://www.itu.int/en/ITU-D/Statistics/Documents/ICT_Prices/ITU_ICTPriceBaskets_Allowance_2025.xlsx" target="_blank">ITU 2025</a>），"买得起机、用不起流量"是真实门槛。</div>
+  </div>
+</section>
+
+<!-- ============ S10 职业全景 ============ -->
+<section id="s10">
+  <div class="card">
+    <h2><span class="no">1c</span>职业全景：六层人群的真实谋生方式</h2>
+    <p class="lead">课程五步法的第 ③ 步「职业全景」。这一页可直接当<b>一线销售与零售培训材料</b>使用——认人、判段、找触点。收入区间按 <b>1 USD ≈ 8,750 GNF</b> 折算。</p>
+
+    <h3>先看一条主线：几内亚分人群，靠的不是职业，是现金节奏</h3>
+    <div class="rhy">
+      <div class="ry"><b>日结</b><span>摩的司机 · 小贩 · 零工 · 家政</span><i>随时有钱，但从不攒钱</i></div>
+      <div class="ry"><b>周结</b><span>建筑工 · 运输司机 · 装卸</span><i>周末是决策窗口</i></div>
+      <div class="ry"><b>月末发薪</b><span>教师 · 护士 · 公务员 · 白领</span><i>唯一可用日历排期的人群</i></div>
+      <div class="ry"><b>收获季</b><span>自给型小农 · 农忙零工</span><i>全年现金压在两三个月</i></div>
+      <div class="ry"><b>出金脉冲</b><span>艺采金矿工 · 矿区商户</span><i>旱季 11–5 月，到手即花</i></div>
+    </div>
+    <div class="note"><b>为什么这条主线比"职业"更重要：</b><a href="https://www.ecofinagency.com/news-services/1512-51410-guinea-employment-rate-hits-52-as-informality-dominates-labour-market" target="_blank">非正规经济占活跃人口 77.4%</a>，同样叫"商贩"的人月收入可以从 $40 跨到 $500——职业标签在几内亚几乎没有区分度。真正把人分开的是<b>钱什么时候到手</b>。全国只有 L3+L4 约 <b>414 万人</b>有"发薪日"这个概念，其余人群的促销排期必须跟着收获季与出金季走。</div>
+  </div>
+
+  <div class="card">
+    <div class="lyh" style="background:linear-gradient(100deg,#7c8b9b,#94a3b8)">
+      <div class="lyt">L1 贫困层 · 农村自给型</div>
+      <div class="lym">约 800 万人 ｜ 占比 ≈ 46% ｜ 月现金 &lt; $30 ｜ 价位段 P0 功能机 $8–25</div>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>典型职业</th><th>规模量级</th><th>月现金收入</th><th>现金节奏</th><th>手机行为</th><th>触点</th></tr></thead>
+      <tbody>
+        <tr><td><b>自给型小农</b><br><span class="sm">稻米 · 花生 · 木薯 · 玉米</span></td><td>最大单一群体，农村劳动力约 7 成务农</td><td>现金化程度极低，多为实物自给</td><td>收获季一次性</td><td>功能机用到坏，4–6 年不换；家庭共用一机</td><td>周期集市（marché hebdomadaire）· 村长/长者</td></tr>
+        <tr><td><b>农忙季节零工</b></td><td>数十万</td><td>按日计，$1–2/天</td><td>雨季农忙集中</td><td>二手功能机、借用</td><td>田头集市 · 农资店</td></tr>
+        <tr><td><b>家庭无酬劳动</b><br><span class="sm">女性为主</span></td><td>极大</td><td>无独立现金收入</td><td>依附家庭</td><td>使用者但非购买决策者</td><td>水井/磨坊 · 女性互助会（tontine）</td></tr>
+        <tr><td><b>采集与小型渔业</b></td><td>中等</td><td>波动大，$20–50</td><td>日结</td><td>功能机，防水诉求真实</td><td>渔港 · 收货点</td></tr>
+      </tbody>
+    </table></div>
+    <div class="ins">一线判断：这层的问题不是"买不买得起"，而是<b>全年现金收入集中在收获后两三个月</b>。手机是一次性大额支出，只能压在那个窗口。<a href="https://documents1.worldbank.org/curated/en/099062725083124547/pdf/P507241-c1e64111-12fc-4ed4-86e2-d505d9df7e38.pdf" target="_blank">农村人口占全国 62%，却占贫困人口的 80%</a>。</div>
+  </div>
+
+  <div class="card">
+    <div class="lyh" style="background:linear-gradient(100deg,#4a7fb5,#5b93c9)">
+      <div class="lyt">L2 温饱层 · 城乡非正规谋生</div>
+      <div class="lym">约 510 万人 ｜ 占比 ≈ 29% ｜ 月 $30–90 ｜ 价位段 P1 $50–80，攒钱跳 P2</div>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>典型职业</th><th>规模量级</th><th>月收入（GNF ／ USD）</th><th>现金节奏</th><th>手机行为</th><th>触点</th></tr></thead>
+      <tbody>
+        <tr><td><b>摩的司机</b><br><span class="sm">moto-taxi</span></td><td>科纳克里数万起</td><td>日流水 2.5–3 万 GNF；扣油费/车租后<b>净 30–35 万 GNF ≈ $35–40</b><br><span class="t-real tag">实测·案例</span></td><td><b>日结</b>（最高频）</td><td>超长续航是唯一硬指标——整日在外无电源；抗摔、大音量、双卡</td><td>摩的站点集群 · <b>车队长</b> · 加油站 · WhatsApp 车队群</td></tr>
+        <tr><td><b>市场小商贩</b><br><span class="sm">petit commerçant</span></td><td>城市第一大就业行业；<a href="https://documents1.worldbank.org/curated/en/259311613547124114/txt/Main-Report.txt" target="_blank">非正规经济中女性占 58%</a></td><td>$40–90</td><td>日结 / 周结</td><td>双卡记账、Orange Money 收款；对话费与流量成本极敏感</td><td>大市场摊区 · Orange Money 代理点 · 女性互助会</td></tr>
+        <tr><td><b>艺采金矿工</b><br><span class="sm">orpailleur</span></td><td><a href="https://www.delvedatabase.org/uploads/resources/Technical-Mission-to-the-Artisanal-Gold-Mines-in-Upper-Guinea.pdf" target="_blank">上几内亚 20–30 万人</a>；女性占 50–70%，童工 10–20%</td><td>人均日产约 0.08g 金 ≈ <b>$1.3/天</b>（约 $35–50/月），部分 0.12–0.17g<br><span class="t-real tag">实测·实地调研</span></td><td><b>出金脉冲</b></td><td>平时低配，出金后直接跳档 P3–P4；手电筒、大电池、防尘刚需</td><td>矿区周末集市 · 收金点/兑换商 · 矿区批发商</td></tr>
+        <tr><td><b>建筑普工 · 装卸工</b></td><td>数十万</td><td>$40–80</td><td>日 / 周结</td><td>抗摔优先于外观</td><td>工地周边店 · 工头</td></tr>
+        <tr><td><b>家政 · 洗衣 · 街边餐饮</b><br><span class="sm">女性为主</span></td><td>城市女性主要就业</td><td>$30–60</td><td>日结</td><td>自拍与家庭语音通话；配色影响购买</td><td>美发店 · 邻里社群 · WhatsApp 家庭群</td></tr>
+        <tr><td><b>钻石矿业从业者</b></td><td>小</td><td><a href="https://eiti.org/sites/default/files/2022-04/Guinea%202019-2020%20EITI%20Report.pdf" target="_blank">年均 $372 ≈ 月 $31</a></td><td>极不稳定</td><td>功能机为主</td><td>矿区收货点</td></tr>
+      </tbody>
+    </table></div>
+    <div class="ins">一线判断：法定最低工资 SMIG 为 <a href="https://africapaierh.com/juridique/le-smig-en-afrique-de-louest/" target="_blank">55 万 GNF/月（2022 年起，约 $63）</a>，农业最低工资 SMAG 约为其 80%。但这一层<b>大部分人根本不在 SMIG 覆盖范围内</b>——全国<a href="https://documents1.worldbank.org/curated/en/259311613547124114/txt/Main-Report.txt" target="_blank">领薪劳动者只占劳动力 8.5%</a>。这是首次智能机的最大转化池，也是话费分期最该切入的一层。</div>
+  </div>
+
+  <div class="card">
+    <div class="lyh" style="background:linear-gradient(100deg,#0c5c99,#0f6fb8)">
+      <div class="lyt">L3 小康层 · 领薪基层 + 活跃个体户</div>
+      <div class="lym">约 300 万人 ｜ 占比 ≈ 17% ｜ 月 $90–200 ｜ 价位段 P2 $80–130 核心量盘</div>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>典型职业</th><th>月收入（GNF ／ USD）</th><th>现金节奏</th><th>手机行为</th><th>触点</th></tr></thead>
+      <tbody>
+        <tr><td><b>小学教师</b></td><td>60–120 万 ／ $69–138</td><td><b>月末发薪</b></td><td>耐用+电池+面子；换机周期 2.5–3 年</td><td>学校周边店 · 教师工会群</td></tr>
+        <tr><td><b>中学教师</b></td><td>90–180 万 ／ $104–208</td><td>月末发薪</td><td>会往 P3 腰部够一档</td><td>同上 · 校长/教研组长</td></tr>
+        <tr><td><b>护士（国家注册）</b></td><td>80–150 万 ／ $92–173</td><td>月末发薪</td><td>夜班续航诉求强</td><td>医院周边店 · 护士长</td></tr>
+        <tr><td><b>公务员 D 类（执行）</b></td><td>44–65 万 ／ $50–75</td><td>月末发薪</td><td>价格敏感，靠分期上探</td><td>行政区周边店</td></tr>
+        <tr><td><b>公务员 C 类</b></td><td>45–90 万 ／ $52–104</td><td>月末发薪</td><td>P2 主力</td><td>同上</td></tr>
+        <tr><td><b>公务员 B 类（中层）</b></td><td>80–150 万 ／ $92–173</td><td>月末发薪</td><td>P2 上沿至 P3</td><td>同上 · 部门内推荐</td></tr>
+        <tr><td><b>出租 / 物流司机</b></td><td>约 $210–290</td><td>周结 + 月结</td><td>导航与续航；实际购买力常高于账面层级</td><td>车站 · 车行 · 加油站</td></tr>
+        <tr><td><b>手机 / 电子零售店主</b></td><td>$100–200（波动）</td><td>日结</td><td><b>自用即样机</b>，也决定别人买什么</td><td>本身就是触点——见原点用户 ⑤</td></tr>
+        <tr><td><b>电信业一线员工</b></td><td>$100–180</td><td>月薪</td><td>对参数与资费最懂，口碑权重高</td><td>运营商营业厅 · 代理网络</td></tr>
+        <tr><td><b>微型企业主</b><br><span class="sm">92% 私企雇员不足 5 人、年收入 &lt; $7,000</span></td><td>约 $150</td><td>不规则</td><td>兼顾生意与家用，倾向大内存</td><td>商业街 · 行业协会</td></tr>
+      </tbody>
+    </table></div>
+    <div class="ins">一线判断：这是 <b>$80–130 底部主力段的核心量盘</b>，也是全国唯一有稳定发薪日的大群体。所以"<b>月末发薪日促销</b>"对这层有效，对 L2 完全无效。薪资区间来自 <a href="https://africarrieres.com/guinea/en/guide/marche-emploi/salary-guide" target="_blank">Africarrières 几内亚薪资指南</a>。</div>
+  </div>
+
+  <div class="card">
+    <div class="lyh" style="background:linear-gradient(100deg,#088c8c,#0aa2a2)">
+      <div class="lyt">L4 中产层 · 专业人士 / 小微业主</div>
+      <div class="lym">约 114 万人 ｜ 占比 ≈ 6.5% ｜ 月 $200–450 ｜ 价位段 P4 $250–350 主战场</div>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>典型职业</th><th>月收入（GNF ／ USD）</th><th>现金节奏</th><th>手机行为</th><th>触点</th></tr></thead>
+      <tbody>
+        <tr><td><b>大学教师 / 教授</b></td><td>200–350 万 ／ $230–404</td><td>月末发薪</td><td>设计与轻薄优先；社媒活跃</td><td>大学城 · 学术社群</td></tr>
+        <tr><td><b>全科医生</b></td><td>180–280 万 ／ $208–323</td><td>月末 + 私人门诊现金</td><td>CN6c 目标用户典型画像</td><td>医院 · 私人诊所 · 医师协会</td></tr>
+        <tr><td><b>专科医生</b></td><td>250–400 万 ／ $288–461</td><td>同上</td><td>跨到 L5 消费行为</td><td>同上</td></tr>
+        <tr><td><b>公务员 A 类（高级）</b></td><td>120–250 万 ／ $138–288</td><td>月末发薪</td><td>品牌可见度权重高</td><td>部委 · 官方活动</td></tr>
+        <tr><td><b>正规矿业员工（黄金）</b></td><td><a href="https://eiti.org/sites/default/files/2022-04/Guinea%202019-2020%20EITI%20Report.pdf" target="_blank">年均 $3,107.75 ≈ 月 $259</a><br><span class="t-real tag">实测·EITI</span></td><td>月薪 + 项目奖金</td><td>博凯铝土矿带、西吉里金矿；集中采购潜力</td><td>矿业营地 · 企业 HR/工会</td></tr>
+        <tr><td><b>银行职员 · 电信中层</b></td><td>$250–400</td><td>月薪</td><td>分期意愿最强</td><td>全国仅 <a href="https://www.linkedin.com/posts/ripal-r-bhavsar_guinea-guinea-guineafintech-activity-7388794171869958145-MEEj" target="_blank">19 家银行</a>，网点即触点</td></tr>
+        <tr><td><b>NGO 本地雇员</b></td><td>$250–450<br><b>美元/欧元计薪</b></td><td>月薪</td><td><b>购买力不受法郎贬值侵蚀</b>——$300+ 段最稳的一批人</td><td>NGO 办公区 · 国际组织社群</td></tr>
+        <tr><td><b>大型私营企业员工</b></td><td>约 $350–400</td><td>月薪</td><td>务实型，看配置比</td><td>园区 · 企业采购</td></tr>
+        <tr><td><b>中小进出口贸易商</b></td><td>$200–500（波动）</td><td>批次结算</td><td>康康对马里跨境贸易活跃</td><td>康康商贸区 · 边境口岸</td></tr>
+        <tr><td><b>建筑 / 物流企业中层</b></td><td>$200–350</td><td>月薪 + 项目提成</td><td>大电池、耐用</td><td>项目部 · 行业圈层</td></tr>
+      </tbody>
+    </table></div>
+    <div class="ins">一线判断：<b>这 114 万人才是 CN6c 的收入价值来源。</b>特别留意 <b>NGO 雇员与外资矿业员工</b>这两类的计薪货币——美元/欧元计薪意味着实际购买力不随法郎贬值缩水，是 $300+ 段最稳的基本盘。CN6c 首销问卷显示设计/外观是 63% 的第一驱动，53% 来自三星 A 系转化。</div>
+  </div>
+
+  <div class="card">
+    <div class="lyh" style="background:linear-gradient(100deg,#d9772f,#e8833a)">
+      <div class="lyt">L5 富裕层 · 大商户 / 矿业中高管</div>
+      <div class="lym">约 23 万人 ｜ 占比 ≈ 1.3% ｜ 月 $450–1,500 ｜ 价位段 P5 $400+，同时批量采购 P2</div>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>典型职业</th><th>月收入（USD）</th><th>现金节奏</th><th>手机行为</th><th>触点</th></tr></thead>
+      <tbody>
+        <tr><td><b>专科医生（高年资）</b></td><td>$288–461+</td><td>月薪 + 私人执业</td><td>iPhone / 三星旗舰</td><td>私立医院 · 医师圈层</td></tr>
+        <tr><td><b>大型进出口贸易商</b></td><td>$500–1,500（波动大）</td><td>批次结算，美元现金</td><td>多机并用；给员工成批买 P2</td><td>港口贸易区 · 商会</td></tr>
+        <tr><td><b>矿业企业中高管</b></td><td>$800–1,500</td><td>月薪 + 年终</td><td>境外购机为主</td><td>矿业营地 · 行业会议</td></tr>
+        <tr><td><b>高级公务员 · 政要幕僚</b></td><td>$400–1,000（含隐性收入）</td><td>月薪 + 不规则</td><td>品牌象征意义 &gt; 参数</td><td>官方活动 · 政商社交</td></tr>
+        <tr><td><b>连锁店主 · 国包 / 大 MD</b></td><td>$600–1,500</td><td>季度返利结算</td><td><b>渠道身份 &gt; 消费者身份</b></td><td>国包直供体系 · 季度返利会</td></tr>
+        <tr><td><b>房地产 · 建材商</b></td><td>$500–1,200</td><td>项目结算</td><td>多机并用</td><td>建材市场 · 工程圈层</td></tr>
+      </tbody>
+    </table></div>
+    <div class="ins">一线判断：这层的关键特征是<b>多机并用</b>——自己用 iPhone 或三星旗舰，同时给司机、员工、家人成批买 $80–130 的机器。所以他们<b>同时是 P5 的消费者和 P2 的批量采购者</b>，B 端团购是被低估的通道。</div>
+  </div>
+
+  <div class="card">
+    <div class="lyh" style="background:linear-gradient(100deg,#a03b35,#b5453e)">
+      <div class="lyt">L6 大资产层 · 矿业资本 / 政商精英</div>
+      <div class="lym">约 3.5 万人 ｜ 占比 ≈ 0.2% ｜ 月 $1,500+ ｜ 价位段 P5 $600+，境外购买</div>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>典型职业</th><th>特征</th><th>手机行为</th><th>商业意义</th></tr></thead>
+      <tbody>
+        <tr><td><b>矿业资本方 / 合资项目股东</b><br><span class="sm">SMB 温加铝业、AngloGold Siguiri 等</span></td><td>矿业贡献<a href="https://eiti.org/sites/default/files/2022-04/Guinea%202019-2020%20EITI%20Report.pdf" target="_blank">约 95% 出口收入、30%+ 财政收入</a>，但直接就业不足 3%</td><td>iPhone Pro / Galaxy S Ultra，跟发布换机</td><td>不构成销量，仅作品牌对标参照</td></tr>
+        <tr><td><b>政要与家族</b></td><td>权力与声望维度顶层</td><td>境外购买</td><td>形象层面的间接影响</td></tr>
+        <tr><td><b>外资高管与外派</b></td><td>中资、法资、印资项目</td><td>母国购买</td><td>无本地渠道意义</td></tr>
+        <tr><td><b>大型财团业主</b></td><td>跨行业控股</td><td>境外购买</td><td>可能是 B 端团购决策人</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="no">1d</span>三个可直接用于培训的判断</h2>
+    <div class="kpi" style="grid-template-columns:1fr">
+      <div class="kv"><div class="l" style="font-size:13.5px;color:var(--ink)">
+        <b style="color:var(--accent)">① 职业标签在几内亚区分度很低，现金节奏才有。</b>
+        非正规经济占活跃人口 77.4%，同样叫"商贩"的人月收入可以从 $40 跨到 $500。真正能分开人群的是<b>日结 / 周结 / 月末发薪 / 收获季 / 出金脉冲</b>这五种节奏——这也是打法表里每个人群都配季节脉冲列的原因。</div></div>
+      <div class="kv"><div class="l" style="font-size:13.5px;color:var(--ink)">
+        <b style="color:var(--accent2)">② 只有 L3 和 L4 有"发薪日"这个概念。</b>
+        这两层合计约 <b>414 万人</b>，是唯一能用固定日历节点做促销的群体。L1/L2 只能跟收获季与出金季走，L5/L6 完全随机。把全国促销日历套在 L2 身上，是最常见的资源浪费。</div></div>
+      <div class="kv"><div class="l" style="font-size:13.5px;color:var(--ink)">
+        <b style="color:var(--warm)">③ 女性在职业分布里被系统性低估。</b>
+        非正规经济中女性占 <b>58%</b>、艺采金矿工中女性占 <b>50–70%</b>，但女性就业率只有 49%（男性 73%）、TikTok 用户里只占 30.6%。<b>她们在赚钱，只是不在现有触点上</b>——这正是第 ⑥ 页那个大疆型机会的底层依据。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S2 矩阵 ============ -->
+<section id="s2">
+  <div class="card">
+    <h2><span class="no">2</span>核心地图：人群 × 价位段适配矩阵</h2>
+    <p class="lead">课程要求"先画消费者地图，再找机会"。下表把六层人群 × 六个价位段做交叉扫描，格子深浅 = 该人群在该价位段的<b>购买浓度</b>。这是找"价值空白区"的扫描仪。</p>
+    <div class="tw"><table class="mx">
+      <thead><tr>
+        <th class="rowh">人群层 ＼ 价位段</th>
+        <th>P0 功能机<br>$8–25</th>
+        <th>P1 入门智能<br>$50–80</th>
+        <th>P2 底部主力<br>$80–130<br><small style="color:#0f6fb8">S1 守量线</small></th>
+        <th>P3 腰部<br>$130–200<br><small style="color:#0f6fb8">S2 抢量线</small></th>
+        <th>P4 中高端<br>$250–350<br><small style="color:#0f6fb8">S3 要利线</small></th>
+        <th>P5 高端<br>$400+</th>
+      </tr></thead>
+      <tbody>
+        <tr><th class="rowh">L1 贫困层（农村自给）</th>
+          <td class="h5">主力<small>唯一现实选择</small></td>
+          <td class="h1">边缘<small>二手为主</small></td>
+          <td class="h0">—</td><td class="h0">—</td><td class="h0">—</td><td class="h0">—</td></tr>
+        <tr><th class="rowh">L2 温饱层（非正规谋生）</th>
+          <td class="h3">仍在用<small>双持备用机</small></td>
+          <td class="h4">首次智能机<small>最大转化池</small></td>
+          <td class="h3">跳档目标<small>攒钱/赊账</small></td>
+          <td class="h0">—</td><td class="h0">—</td><td class="h0">—</td></tr>
+        <tr><th class="rowh">L3 小康层（领薪+个体户）</th>
+          <td class="h1">备用</td>
+          <td class="h2">下沉购买</td>
+          <td class="h5">核心量盘<small>A06/A07 主战场</small></td>
+          <td class="h4">升级段<small>A17 vs KN4</small></td>
+          <td class="h1">咬牙够一次</td><td class="h0">—</td></tr>
+        <tr><th class="rowh">L4 中产层（专业人士/业主）</th>
+          <td class="h0">—</td><td class="h1">给家人买</td>
+          <td class="h2">副机/家人机</td>
+          <td class="h3">务实选择</td>
+          <td class="h5">主战场<small>CN6c vs A37</small></td>
+          <td class="h2">二手 iPhone</td></tr>
+        <tr><th class="rowh">L5 富裕层（大商户/矿业中高管）</th>
+          <td class="h0">—</td><td class="h0">—</td>
+          <td class="h1">员工机/批货</td>
+          <td class="h1">家人机</td>
+          <td class="h3">备用/送礼</td>
+          <td class="h5">主力<small>旗舰/iPhone</small></td></tr>
+        <tr><th class="rowh">L6 大资产层（政商精英）</th>
+          <td class="h0">—</td><td class="h0">—</td><td class="h0">—</td><td class="h0">—</td>
+          <td class="h1">随手</td>
+          <td class="h5">主力<small>境外购</small></td></tr>
+      </tbody>
+    </table></div>
+    <div class="mxleg">
+      <span><i style="background:#f0f2f5"></i>无购买</span>
+      <span><i style="background:#cfe0ee"></i>边缘</span>
+      <span><i style="background:#8fbcdd"></i>次要</span>
+      <span><i style="background:#3d8fc8"></i>较高</span>
+      <span><i style="background:#0f6fb8"></i>高</span>
+      <span><i style="background:#0d5b8f"></i>主力/最高浓度</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="no">2b</span>价位段容量与对位机型（智能机年盘 ≈ 80万台）</h2>
+    <div class="tw"><table>
+      <thead><tr>
+        <th>价位段</th><th>估算容量</th><th>主力人群</th><th>TECNO / Infinix 对位</th><th>三星 / 其他对位</th><th>战略角色</th>
+      </tr></thead>
+      <tbody>
+        <tr><td><b>P1 $50–80</b></td><td id="cap-P1">≈ 16万台（20%）</td><td>L2 温饱层首次智能机</td><td>POP 入门 / itel A 系</td><td>杂牌、二手安卓、Infinix Smart</td><td>转化池，不赚钱但决定下一轮基数</td></tr>
+        <tr style="background:#f2f8fd"><td><b>P2 $80–130</b><br><span class="t-est">S1 守量线</span></td><td id="cap-P2"><b>≈ 36万台（45%）</b><br>最大量盘</td><td>L3 小康层 + L2 跳档</td><td><b>KO2（FOB $95–96）</b>、KN3（清尾 $105）</td><td><b>Samsung A06 / A07</b>（借道迪拜 PI，$15+ 价差）</td><td><b>底盘保卫战</b>——失守=份额失守</td></tr>
+        <tr><td><b>P3 $130–200</b><br><span class="t-est">S2 抢量线</span></td><td id="cap-P3">≈ 18万台（22%）</td><td>L3 上层 + L4 务实型</td><td><b>KN4 / SPARK 50</b>（7月 FOB $143）</td><td><b>Samsung A17</b>（涨价后 $124–128）</td><td>价格无优势 → 靠产品力/配置守量</td></tr>
+        <tr><td><b>P4 $200–250</b></td><td id="cap-P4">≈ 4万台（5%）</td><td>L4 中产下沿</td><td><span style="color:var(--red);font-weight:700">断档</span>（KN4 与 CN6c 之间无机型）</td><td>三星亦弱</td><td><b style="color:var(--red)">价位段空档 · 机会点</b></td></tr>
+        <tr style="background:#f0faf9"><td><b>P4+ $250–350</b><br><span class="t-est">S3 要利线</span></td><td id="cap-P5">≈ 5万台（6%）</td><td>L4 中产主战场 + L5 备用</td><td><b>CN6c（Camon Slim）</b>、CN5c 清尾</td><td>A37 / A57 仅迪拜水货，价高量低</td><td><b>空白蓝海</b>——CN5c 已验证跑通</td></tr>
+        <tr><td><b>P5 $400+</b></td><td id="cap-P6">≈ 1.6万台（2%）</td><td>L5 / L6</td><td>无</td><td>Galaxy S Ultra、iPhone（含翻新）</td><td>不参战，只做品牌对标参照</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note"><b>叠加功能机存量盘：</b>约 <b>19.2% 的移动连接仍为非宽带（2G）</b>（<a href="https://datareportal.com/reports/digital-2025-guinea" target="_blank">DataReportal Digital 2025</a>），对应 T455/T101/T403 等 T-series 的存量市场。功能机与智能机 DOS 口径必须分开核算，不能混为一谈。<br>
+    <b>容量为建模估算</b>：按 L1–L6 人口 × 换机周期 × 各层预算上限反推，再对齐你的 80万台国家盘基线。<b>本表的容量列已接入「◉ 容量校准器」</b>——在校准器里填入逐机型 SO/激活数据，这里会即时变成实测值并打上 <span class="t-real tag">实测</span> 标记。</div>
+  </div>
+</section>
+
+<!-- ============ S3 人群卡 ============ -->
+<section id="s3">
+  <div class="card">
+    <h2><span class="no">3</span>八大作战人群（三维五指标评估）</h2>
+    <p class="lead">在六层底座上，用课程的<b>四种人群找法</b>（技术率先满足 / 价位段空当 / 生活方式未满足 / 政策与新社会分配）切出 8 个可执行的作战人群，并用<b>三维五指标</b>打分。评分为 1–10 分制，<span class="t-est">团队共识估算</span>。</p>
+    <div class="grid">
+
+      <div class="seg" style="border-top-color:var(--l3)">
+        <div class="sh"><div><div class="st">① 城镇领薪基层</div><div class="ss">教师 · 护士 · C/B类公务员 · 电信一线 ｜ 约 40 万人</div></div><span class="tag t-tgt">目标用户</span></div>
+        <dl>
+          <dt>价位段</dt><dd>P2 $80–130 主力，P3 $130–200 升级</dd>
+          <dt>KBF 关键购买因素</dt><dd>耐用 · 电池 · 面子（品牌可见度）· 售后网点</dd>
+          <dt>地理浓度</dt><dd>科纳克里、康康、恩泽雷科雷、金迪亚</dd>
+          <dt>触点</dt><dd>发薪日（月末）门店促销 · Orange Money 代理点 · 学校/医院社群</dd>
+          <dt>三维五指标</dt>
+          <dd>
+            <div class="score"><b>收入价值</b><div class="bar"><i style="width:80%"></i></div><span>8</span></div>
+            <div class="score"><b>形象价值</b><div class="bar"><i style="width:60%"></i></div><span>6</span></div>
+            <div class="score"><b>社会影响</b><div class="bar"><i style="width:70%"></i></div><span>7</span></div>
+            <div class="score"><b>社媒声量</b><div class="bar"><i style="width:50%"></i></div><span>5</span></div>
+            <div class="score"><b>辐射力</b><div class="bar"><i style="width:80%"></i></div><span>8</span></div>
+          </dd>
+        </dl>
+      </div>
+
+      <div class="seg" style="border-top-color:var(--l2)">
+        <div class="sh"><div><div class="st">② 摩的司机与城市零工</div><div class="ss">moto-taxi · 建筑零工 · 装卸工 ｜ 数十万人（科纳克里高浓度）</div></div><span class="tag t-rad">辐射用户</span></div>
+        <dl>
+          <dt>价位段</dt><dd>P1 $50–80，攒钱跳 P2</dd>
+          <dt>KBF</dt><dd><b>超长续航</b>（整日在外无电源）· 抗摔 · 大音量 · 双卡</dd>
+          <dt>收入特征</dt><dd>日结现金：日流水 2.5–3 万 GNF，扣油/车租净 30–35 万 GNF/月</dd>
+          <dt>触点</dt><dd>摩的站点集群 · 车队长（意见领袖）· 加油站 · WhatsApp 车队群</dd>
+          <dt>三维五指标</dt>
+          <dd>
+            <div class="score"><b>收入价值</b><div class="bar"><i style="width:40%"></i></div><span>4</span></div>
+            <div class="score"><b>形象价值</b><div class="bar"><i style="width:30%"></i></div><span>3</span></div>
+            <div class="score"><b>社会影响</b><div class="bar"><i style="width:60%"></i></div><span>6</span></div>
+            <div class="score"><b>社媒声量</b><div class="bar"><i style="width:40%"></i></div><span>4</span></div>
+            <div class="score"><b>辐射力</b><div class="bar"><i style="width:90%"></i></div><span>9</span></div>
+          </dd>
+          <dt>为什么重要</dt><dd>本身不赚钱，但<b>日均接触上百名乘客</b>，是"活广告"与口碑扩散节点——不投广告预算，投车队长样机</dd>
+        </dl>
+      </div>
+
+      <div class="seg" style="border-top-color:var(--warm)">
+        <div class="sh"><div><div class="st">③ 艺采金矿工与矿区现金人群</div><div class="ss">Siguiri · Kankan · Mandiana · Kouroussa ｜ 20–30 万人</div></div><span class="tag t-tgt">机会人群</span></div>
+        <dl>
+          <dt>价位段</dt><dd><b>脉冲式跳档</b>：平时 P1，出金后直接跳 P3–P4</dd>
+          <dt>KBF</dt><dd>大电池 · 手电筒 · 防尘防水 · <b>"出金即换机"的即时炫耀属性</b></dd>
+          <dt>现金流特征</dt><dd>人均日收入约 0.08g 金 ≈ $1.3/天；艺采金出口价值的 <b>33–66% 以非正规收入分配到矿区居民</b>。旱季（11–5月）为产金旺季</dd>
+          <dt>触点</dt><dd>矿区周末集市 · 收金点/兑换商 · Orange Money 代理 · 矿区批发商</dd>
+          <dt>三维五指标</dt>
+          <dd>
+            <div class="score"><b>收入价值</b><div class="bar"><i style="width:70%"></i></div><span>7</span></div>
+            <div class="score"><b>形象价值</b><div class="bar"><i style="width:30%"></i></div><span>3</span></div>
+            <div class="score"><b>社会影响</b><div class="bar"><i style="width:50%"></i></div><span>5</span></div>
+            <div class="score"><b>社媒声量</b><div class="bar"><i style="width:40%"></i></div><span>4</span></div>
+            <div class="score"><b>辐射力</b><div class="bar"><i style="width:70%"></i></div><span>7</span></div>
+          </dd>
+          <dt>为什么重要</dt><dd>康康大区人口已达 <b>841,969 人、超越科纳克里成为第一大区</b>——你把 KO2 与 CN6c 铺货重心压在康康+科纳克里（占 CN6c 预分配 92%）的判断，从人口与现金流两侧都成立</dd>
+        </dl>
+      </div>
+
+      <div class="seg" style="border-top-color:var(--l4)">
+        <div class="sh"><div><div class="st">④ 城市专业人士与白领</div><div class="ss">医生 · 大学教师 · 银行/电信中层 · NGO雇员 · A类公务员 ｜ 约 15–20 万人</div></div><span class="tag t-org">原点用户</span></div>
+        <dl>
+          <dt>价位段</dt><dd>P4 $250–350 主战场（CN6c 核心）</dd>
+          <dt>KBF（CN6c 首销 38 份问卷实测）</dt><dd><b>设计/外观 63%</b> · 轻薄手感 · 续航 · 流畅 · 值感 · "像 iPhone"的现代观感</dd>
+          <dt>来源结构</dt><dd>三星转化 <b>53%</b> · Tecno 内部升级 <b>37%</b> · iPhone 转化 11%</dd>
+          <dt>认知路径</dt><dd>社媒 <b>68%</b>（TikTok/Facebook/Instagram）· 店员导购 · 户外广告 · 口碑</dd>
+          <dt>三维五指标</dt>
+          <dd>
+            <div class="score"><b>收入价值</b><div class="bar"><i style="width:70%"></i></div><span>7</span></div>
+            <div class="score"><b>形象价值</b><div class="bar"><i style="width:90%"></i></div><span>9</span></div>
+            <div class="score"><b>社会影响</b><div class="bar"><i style="width:90%"></i></div><span>9</span></div>
+            <div class="score"><b>社媒声量</b><div class="bar"><i style="width:80%"></i></div><span>8</span></div>
+            <div class="score"><b>辐射力</b><div class="bar"><i style="width:90%"></i></div><span>9</span></div>
+          </dd>
+          <dt>课程校验</dt><dd>规模约 15–20 万 <b>≥ 10 万基本基数门槛 ✓</b>，具备话语权与辐射力，可作为中高端盘的原点</dd>
+        </dl>
+      </div>
+
+      <div class="seg" style="border-top-color:var(--l5)">
+        <div class="sh"><div><div class="st">⑤ 小微商户与手机零售店主</div><div class="ss">92% 私企为雇员&lt;5人的微型企业 ｜ 441 家在营门店</div></div><span class="tag t-org">原点·渠道双身份</span></div>
+        <dl>
+          <dt>价位段</dt><dd>自用 P3–P4；<b>但决定别人买什么</b></dd>
+          <dt>KBF</dt><dd>进货利润率 · 价格稳定性 · 压货风险 · 返利兑现速度</dd>
+          <dt>现状痛点</dt><dd>441 家门店月均单产仅约 <b>64 台</b>；多为"玻璃柜台售点"，核心城市缺体验专卖店；货权沉在无固定归属的二级 PI 手里</dd>
+          <dt>三维五指标</dt>
+          <dd>
+            <div class="score"><b>收入价值</b><div class="bar"><i style="width:60%"></i></div><span>6</span></div>
+            <div class="score"><b>形象价值</b><div class="bar"><i style="width:50%"></i></div><span>5</span></div>
+            <div class="score"><b>社会影响</b><div class="bar"><i style="width:80%"></i></div><span>8</span></div>
+            <div class="score"><b>社媒声量</b><div class="bar"><i style="width:40%"></i></div><span>4</span></div>
+            <div class="score"><b>辐射力</b><div class="bar"><i style="width:100%"></i></div><span>10</span></div>
+          </dd>
+          <dt>为什么是原点</dt><dd>在几内亚这种<b>店员推荐主导决策</b>的市场，店主是真正的心智原点。三星的优势正来自"给 PI 更多利润"——这是货权之战，不是价格战</dd>
+        </dl>
+      </div>
+
+      <div class="seg" style="border-top-color:#7b62c9">
+        <div class="sh"><div><div class="st">⑥ 城市青年与首购学生</div><div class="ss">年龄中位数 18–19 岁 ｜ TikTok 成年用户 200 万，同比 +132%</div></div><span class="tag t-rad">新群体·Delta</span></div>
+        <dl>
+          <dt>价位段</dt><dd>P1 $50–80（自购/家长买），P2 二手升级</dd>
+          <dt>KBF</dt><dd>拍照/自拍 · 内存（装 TikTok+游戏）· 外观配色 · 数据包搭售</dd>
+          <dt>结构变量</dt><dd>0–14 岁占 <b>40.9%</b>，15–64 岁占 55.1% → 未来 5 年每年新增数十万首购人口，这是<b>最确定的增量池</b></dd>
+          <dt>触点</dt><dd>TikTok（+132% 增速）· 校园周边店 · 本地 KOL/DJ · 开学季（9–10月）</dd>
+          <dt>三维五指标</dt>
+          <dd>
+            <div class="score"><b>收入价值</b><div class="bar"><i style="width:40%"></i></div><span>4</span></div>
+            <div class="score"><b>形象价值</b><div class="bar"><i style="width:70%"></i></div><span>7</span></div>
+            <div class="score"><b>社会影响</b><div class="bar"><i style="width:60%"></i></div><span>6</span></div>
+            <div class="score"><b>社媒声量</b><div class="bar"><i style="width:100%"></i></div><span>10</span></div>
+            <div class="score"><b>辐射力</b><div class="bar"><i style="width:90%"></i></div><span>9</span></div>
+          </dd>
+        </dl>
+      </div>
+
+      <div class="seg" style="border-top-color:#c9629b">
+        <div class="sh"><div><div class="st">⑦ 城市女性消费者</div><div class="ss">非正规经济中女性占 58%；但 TikTok 女性用户仅占 30.6%</div></div><span class="tag t-org">未满足需求·大疆型机会</span></div>
+        <dl>
+          <dt>价位段</dt><dd>P1–P2 为主，L4 女性可达 P4</dd>
+          <dt>KBF</dt><dd>自拍/美颜 · 配色 · 轻薄 · 家庭沟通（WhatsApp 语音）· 小额生意记账</dd>
+          <dt>Delta 信号</dt><dd>Facebook 用户男 59.3% / 女 40.7%；TikTok 男 <b>69.4%</b> / 女 <b>30.6%</b>；女性就业率 49% vs 男性 73% —— <b>数字曝光与消费自主权双重低配</b></dd>
+          <dt>对标案例</dt><dd>大疆 Pocket：发现女性用户不足 5% → 推白色机身 → 小红书种草 → 女性占比升至 15%。同一逻辑可移植：<b>小成本产品试水（配色/自拍固件）+ 匹配渠道（女性社群、集市女商贩、美发店）</b></dd>
+          <dt>三维五指标</dt>
+          <dd>
+            <div class="score"><b>收入价值</b><div class="bar"><i style="width:50%"></i></div><span>5</span></div>
+            <div class="score"><b>形象价值</b><div class="bar"><i style="width:70%"></i></div><span>7</span></div>
+            <div class="score"><b>社会影响</b><div class="bar"><i style="width:60%"></i></div><span>6</span></div>
+            <div class="score"><b>社媒声量</b><div class="bar"><i style="width:30%"></i></div><span>3</span></div>
+            <div class="score"><b>辐射力</b><div class="bar"><i style="width:80%"></i></div><span>8</span></div>
+          </dd>
+        </dl>
+      </div>
+
+      <div class="seg" style="border-top-color:#4a8f5e">
+        <div class="sh"><div><div class="st">⑧ 侨汇受益家庭</div><div class="ss">拉贝/富拉族聚居区为主 ｜ 官方侨汇年入 ≈ 4.97 亿美元</div></div><span class="tag t-rad">脉冲型购买力</span></div>
+        <dl>
+          <dt>价位段</dt><dd>P3–P5，<b>但机型常由海外亲属决定/带回</b>（大量二手 iPhone 来源）</dd>
+          <dt>KBF</dt><dd>品牌国际认可度 · 保值/可转售 · 视频通话质量</dd>
+          <dt>脉冲节点</dt><dd>宰牲节 Tabaski（5–6月，一只本地羊 150–300万 GNF ≈ $170–345，接近普通雇员整月工资）· 斋月 · 年末返乡</dd>
+          <dt>风险</dt><dd>这是 Apple 在几内亚联网设备份额高达 <b>18.61%</b> 的重要解释——不是本地新机销量，而是侨汇+二手回流</dd>
+          <dt>三维五指标</dt>
+          <dd>
+            <div class="score"><b>收入价值</b><div class="bar"><i style="width:60%"></i></div><span>6</span></div>
+            <div class="score"><b>形象价值</b><div class="bar"><i style="width:60%"></i></div><span>6</span></div>
+            <div class="score"><b>社会影响</b><div class="bar"><i style="width:50%"></i></div><span>5</span></div>
+            <div class="score"><b>社媒声量</b><div class="bar"><i style="width:50%"></i></div><span>5</span></div>
+            <div class="score"><b>辐射力</b><div class="bar"><i style="width:60%"></i></div><span>6</span></div>
+          </dd>
+        </dl>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ S4 三圈 ============ -->
+<section id="s4">
+  <div class="card">
+    <h2><span class="no">4</span>分盘思维：基本盘（守）× 核心盘（攻）</h2>
+    <p class="lead">课程要求把作战单元分成基本盘与核心盘，资源由内圈向外圈递减投放。几内亚的两个盘对应你已有的三线阵型。</p>
+    <div class="quad">
+      <div class="q qc">
+        <h4>🛡 基本盘（守）· P2 $80–130</h4>
+        <p>把规模盘活下去，保住现金流与份额。<b>底盘失守 = 全年份额失守。</b></p>
+        <ul>
+          <li>覆盖人群：L2 温饱层 + L3 小康层，合计约 <b>810 万人</b></li>
+          <li>价位段容量：≈ 36 万台/年（占大盘 45%）</li>
+          <li>产品：KO2（FOB $95–96）· KN3 清尾</li>
+          <li>对手：Samsung A06 / A07（借道迪拜 PI，$15+ 价差，Q1 底部份额已反超）</li>
+          <li>打法：货权收编 × KO2 锁价狙击 × 固定汇率/返利授权 × 直供控制</li>
+        </ul>
+      </div>
+      <div class="q qb">
+        <h4>⚔ 核心盘（攻）· P4 $250–350</h4>
+        <p>往上走、往高端突破，创造增量与势能。<b>本质是人群结构升级，不是堆配置。</b></p>
+        <ul>
+          <li>覆盖人群：L4 中产层约 <b>114 万人</b> + L5 富裕层 23 万人</li>
+          <li>价位段容量：≈ 5 万台/年（占大盘 6%），但毛利贡献占比远高</li>
+          <li>产品：CN6c（Camon Slim）· CN5c 清尾</li>
+          <li>对手：A37 / A57 仅迪拜水货，价高量低 → <b>空白蓝海</b></li>
+          <li>打法：设计/轻薄/AI影像/IP68 差异化 + 窄渠道体验阵地 + 社媒两级传播</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span class="no">4b</span>核心盘的三圈用户模型（CN6c 作战单元）</h2>
+    <p class="lead">由内向外：原点提供势能 → 目标贡献销量 → 辐射自然扩散。<b>原点用户考核形象+社会价值，目标用户考核收入价值，辐射用户不投广告预算。</b></p>
+    <div class="rings">
+      <div class="ring r3">
+        <h4>辐射用户 · 约 300 万人</h4>
+        <p><b>L3 小康层（教师/护士/公务员/个体户）+ 矿区脉冲人群。</b>不投广告预算，靠店头陈列、口碑与"身边的医生/老师用了什么"自然扩散。转化到 P3 腰部即可，不强求跳到 P4。</p>
+      </div>
+      <div class="ring r2">
+        <h4>目标用户 · 约 114 万人 ｜ 考核收入价值</h4>
+        <p><b>L4 中产层：医生、大学教师、银行/电信中层、NGO 本地雇员、小微企业主、正规矿业员工。</b>CN6c 的销量核心来源。KBF = 设计/外观（63%）+ 轻薄 + 续航 + 值感。主要来自三星 A 系转化（53%）与 Tecno 内部升级（37%）。</p>
+      </div>
+      <div class="ring r1">
+        <h4>原点用户 · 约 15–20 万人 ｜ 考核形象 + 社会价值</h4>
+        <p><b>大科纳克里 + 康康的城市专业人士、头部零售店主、本地 KOL/DJ/网红。</b>规模满足 ≥10 万基本基数门槛；社媒声量与渠道话语权最强，是品牌势能的来源。资源优先级最高，但不用销量考核。</p>
+      </div>
+    </div>
+    <div class="note"><b>STP 落地：</b>细分 = 六层社会分层 → 目标 = 上述三圈 → 定位 = "$250–350 段的设计与轻薄体验之选"（不与 A06/A07 的入门防守叙事混用，这是 CN6c 定位边界）。</div>
+  </div>
+</section>
+
+<!-- ============ S5 四象限 ============ -->
+<section id="s5">
+  <div class="card">
+    <h2><span class="no">5</span>用户四象限：价值 × 忠诚/辐射 → 资源优先级</h2>
+    <p class="lead">按"价值高低 × 忠诚/辐射强弱"给人群分象限，决定资源投放的优先级与方式。</p>
+    <div class="quad">
+      <div class="q qb">
+        <h4>🧱 垫方（真朋友）· 高价值 · 高忠诚</h4>
+        <p><b>谁：</b>Tecno 内部升级用户（CN6c 买家中占 37%）、绑定国包直供的头部 MD 与核心门店店主、长期用 Camon 的城市专业人士。</p>
+        <ul>
+          <li>策略：重点维护，持续经营长期关系</li>
+          <li>动作：以旧换新通道、Camon 老用户优先购、店主分级授权与稳定返利</li>
+          <li>目标：从"程序性锁"（换机麻烦）向"资产性锁"（生态/服务）推进</li>
+        </ul>
+      </div>
+      <div class="q qa">
+        <h4>🦋 蝴蝶 · 高价值 · 低忠诚（易流失）</h4>
+        <p><b>谁：</b>矿区脉冲现金人群、侨汇受益家庭、三星 A 系摇摆用户（53% CN6c 买家来自三星）。</p>
+        <ul>
+          <li>策略：短期高投入，抓紧转化变现</li>
+          <li>动作：卡准出金旺季（旱季 11–5月）、Tabaski（5–6月）、开学季（9–10月）做集中压强</li>
+          <li>警示：不做长期忠诚投入，靠价格与即时利益转化；三星涨价窗口是唯一抢单时机</li>
+        </ul>
+      </div>
+      <div class="q qc">
+        <h4>🐚 藤壶 · 低价值 · 高忠诚</h4>
+        <p><b>谁：</b>农村功能机长期用户（L1 贫困层）、T-series 存量用户。</p>
+        <ul>
+          <li>策略：降低服务成本，避免过度投入</li>
+          <li>动作：功能机独立 DOS 口径核算、简化 SKU、依赖批发自然流转，不做零售投入</li>
+          <li>注意：T403/T303/T102/T316 高库存问题需靠清尾节奏而非营销投入解决</li>
+        </ul>
+      </div>
+      <div class="q qd">
+        <h4>🚶 路人 · 低价值 · 低忠诚</h4>
+        <p><b>谁：</b>纯二手/C2C 交易用户、水货与杂牌买家（StatCounter 中 "Unknown" 占 13.14%）。</p>
+        <ul>
+          <li>策略：最小化投入，不做重点</li>
+          <li>观察项：专业化翻新机零售（如塞内加尔/科特迪瓦的 Sikili 模式）尚未进入几内亚，若进入将从下方侵蚀 P2–P3 段</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S6 Delta ============ -->
+<section id="s6">
+  <div class="card">
+    <h2><span class="no">6</span>Delta 人心机会：机会 = 变量，只看变化不看存量</h2>
+    <p class="lead">课程的核心命题：存量市场里人人都看得见的"大盘"没有机会，机会只存在于正在发生变化的 Delta 中。按四类变量扫描几内亚。</p>
+
+    <div class="delta">
+      <h4>① 技术革新 Delta：宽带连接 80.8% vs 互联网渗透 26.5%</h4>
+      <div class="chain"><span>信号：80.8% 连接已是 3G/4G/5G</span><em>→</em><span>行为：但仅 26.5% 真正上网</span><em>→</em><span>需求：买得起机、用不起流量</span></div>
+      <p>流量资费约 <b>$4.6–5.2/GB</b>，月包 4–6GB 要 5 万 GNF（约 $5.7）——对月收入 $50–90 的 L2 人群，这是收入的 6–11%。整整 <b>1,100 万离线人口</b>握着能上网的设备却不上网，这是几内亚最大的单一 Delta。</p>
+      <div class="op"><b>机会点：</b>把"手机 + 流量"打包成一个消费决策。与 Orange 做定向捆绑（购机送 3 个月月包 / 夜间不限量包）、机内预置省流量模式与离线内容，把卖点从"参数"改成"<b>同样的钱能多上多久网</b>"。</div>
+    </div>
+
+    <div class="delta">
+      <h4>② 生活方式 Delta：TikTok 成年用户 +132%，但女性只占 30.6%</h4>
+      <div class="chain"><span>信号：TikTok 一年翻 2.3 倍至 200 万成年用户</span><em>→</em><span>行为：内容消费与自我表达爆发</span><em>→</em><span>需求：拍摄/存储/续航三件套</span></div>
+      <p>男性占 69.4%、女性仅 30.6%，与大疆 Pocket 案例中"女性用户不足 5%"的空白结构高度同构。城市女性是<b>被忽视的人群 × 被压抑的需求</b>。</p>
+      <div class="op"><b>机会点：</b>最小可行动作验证——POP/Spark 出一个专属配色 + 自拍/美颜固件调校，投放渠道匹配女性信息获取习惯（女性商贩社群、美发店、WhatsApp 家庭群、女性本地 KOL），而不是照搬男性主导的 TikTok 投放。参照大疆：5% → 15%。</div>
+    </div>
+
+    <div class="delta">
+      <h4>③ 新群体 Delta：政策与新社会分配长出的四类新人</h4>
+      <div class="chain"><span>艺采金矿工 20–30 万</span><em>·</em><span>Orange Money 代理与商户</span><em>·</em><span>摩的车队</span><em>·</em><span>18 岁首购潮</span></div>
+      <p><b>Orange Money 占移动金融 92–98% 份额、320 万用户、Q2 交易额 7.28 万亿 GNF（同比 +48.2%）</b>，但整体移动支付渗透率仅 23%、银行账户不足 5%。代理点网络已经是事实上的国民金融基础设施，也是几内亚最密的线下触点网络。</p>
+      <div class="op"><b>机会点：</b>① 把 Orange Money 代理点变成 Tecno 的"轻零售触点"（陈列 + 试机 + 分期入口）；② 与 Orange 谈<b>话费分期购机</b>，直接解开 L2/L3 的"一次性付款"约束——这是把 P1 用户拉到 P2、把 P2 拉到 P3 的杠杆；③ 康康大区人口已 84 万、超科纳克里成第一大区，矿区渠道密度需重估。</div>
+    </div>
+
+    <div class="delta">
+      <h4>④ 价位段空档 Delta：$200–250 断档 + $250–350 蓝海</h4>
+      <div class="chain"><span>KN4 $130–200</span><em>→</em><span style="border-color:#d64545;color:#a03030">$200–250 无机型</span><em>→</em><span>CN6c $250–350</span></div>
+      <p>课程说这是"最直接的机会识别方式"。当前两个空档同时存在：<br>
+      · <b>$200–250：</b>Tecno 自身断档，KN4 与 CN6c 之间没有承接机型，L4 中产下沿与 L3 上层的升级需求直接漏出；<br>
+      · <b>$250–350：</b>三星仅有 A37/A57 迪拜水货，价高量低，CN5c 已验证跑通——这是几内亚首次在 $300+ 稳住经营的价位段。</p>
+      <div class="op"><b>机会点：</b>① $200–250 用 KO3 128+4 或 Spark 高配版补位（你的 roadmap 中 KO3 128+4 已定为"腰部线 · 9月后待定补位"，这张图给它一个人群依据：L3 上层 + L4 下沿约 60 万人）；② $250–350 继续压强 CN6c，把三星"只有水货、无官方售后"翻译成一线销售话术。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S7 打法 ============ -->
+<section id="s7">
+  <div class="card">
+    <h2><span class="no">7</span>落地打法表：人群 → 机型 → 渠道 → 传播 → 5A 压强点</h2>
+    <p class="lead">课程强调："关键不是铺满每一格 5A，而是把资源压到<b>流失最快的环节</b>。"</p>
+    <div class="tw"><table>
+      <thead><tr>
+        <th>作战人群</th><th>价位段/机型</th><th>核心渠道</th><th>传播语言（两级）</th><th>5A 压强点</th><th>季节脉冲</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td><b>① 城镇领薪基层</b><br><span class="tag t-tgt">目标</span></td>
+          <td>P2 KO2 / P3 KN4</td>
+          <td>核心城市门店 + 学校/医院周边店 + Orange Money 代理</td>
+          <td>大众级："电池能用两天"<br>KOL级：本地教师/护士实测</td>
+          <td><b>A4 行动</b>——发薪日临门一脚，价格稳定性比绝对低价更重要</td>
+          <td>月末发薪日 · 开学季 9–10月</td>
+        </tr>
+        <tr>
+          <td><b>② 摩的司机与零工</b><br><span class="tag t-rad">辐射</span></td>
+          <td>P1 POP / itel</td>
+          <td>摩的站集群 · 加油站 · 车队长样机</td>
+          <td>大众级："跑一天不用充电"<br>KOL级：车队长口碑</td>
+          <td><b>A5 拥抱</b>——不投广告，投样机与口碑；一个车队长辐射几十人</td>
+          <td>全年均匀</td>
+        </tr>
+        <tr>
+          <td><b>③ 矿区现金人群</b><br><span class="tag t-tgt">机会</span></td>
+          <td>P1 平时 / P3–P4 出金后</td>
+          <td>矿区周末集市 · 收金点 · 康康-西吉里批发商</td>
+          <td>大众级："出金就换机"<br>KOL级：矿区红人现场</td>
+          <td><b>A4 行动</b>——现金到手当天完成转化，货必须在场</td>
+          <td><b>旱季 11–5月出金旺季</b></td>
+        </tr>
+        <tr>
+          <td><b>④ 城市专业人士</b><br><span class="tag t-org">原点</span></td>
+          <td>P4 CN6c $250–350</td>
+          <td>科纳克里/康康体验专卖店（<b>需新建</b>）· 头部 MD 窄渠道</td>
+          <td>大众级（TikTok）："最薄的 Camon"<br>KOL级（Facebook/IG 长内容）：为什么值 $300</td>
+          <td><b>A2 吸引 + A3 问询</b>——进"决赛清单"是关键，设计外观是 63% 的第一驱动</td>
+          <td>年末 · Tabaski 前</td>
+        </tr>
+        <tr>
+          <td><b>⑤ 小微商户与店主</b><br><span class="tag t-org">原点·渠道</span></td>
+          <td>全段（决定别人买什么）</td>
+          <td>国包直供体系 · MD 分级（25 家评估/18 家合格）</td>
+          <td>不是广告，是<b>生意语言</b>：固定汇率、价格保护、返利兑现节奏</td>
+          <td><b>A3 问询</b>——店员推荐是几内亚决策的主导环节，货权即心智</td>
+          <td>季度返利结算节点</td>
+        </tr>
+        <tr>
+          <td><b>⑥ 城市青年与首购</b><br><span class="tag t-rad">新群体</span></td>
+          <td>P1 $50–80</td>
+          <td>校园周边店 · 电商/分类平台</td>
+          <td>大众级（TikTok）：挑战赛/本地 DJ<br>KOL级：内存与游戏实测</td>
+          <td><b>A1 了解</b>——首购无品牌记忆，SOV 份额决定默认选项</td>
+          <td>开学季 9–10月</td>
+        </tr>
+        <tr>
+          <td><b>⑦ 城市女性</b><br><span class="tag t-org">未满足需求</span></td>
+          <td>P1–P2（试水配色版）</td>
+          <td>集市女商贩社群 · 美发店 · WhatsApp 家庭群</td>
+          <td>大众级：自拍与配色<br>KOL级：女性本地博主</td>
+          <td><b>A2 吸引</b>——先解决"没有一款是为我做的"</td>
+          <td>Tabaski · 婚庆季</td>
+        </tr>
+        <tr>
+          <td><b>⑧ 侨汇受益家庭</b><br><span class="tag t-rad">脉冲</span></td>
+          <td>P3–P5</td>
+          <td>拉贝/中几内亚门店 · 汇款网点旁</td>
+          <td>大众级："给家人的礼物"<br>KOL级：保值与官方售后</td>
+          <td><b>A4 行动</b>——与二手 iPhone 争夺同一笔汇款</td>
+          <td><b>Tabaski 5–6月 · 斋月 · 年末返乡</b></td>
+        </tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h2><span class="no">7b</span>三条一句话结论</h2>
+    <div class="kpi" style="grid-template-columns:1fr">
+      <div class="kv"><div class="l" style="font-size:13.5px;color:var(--ink)">
+        <b style="color:var(--accent)">① 底盘不是价格战，是"现金流节奏战"。</b>
+        L2/L3 合计 810 万人、食品支出占比 &gt;52%、以日/月为周期领现金。谁能把<b>付款节奏</b>（Orange Money 分期、发薪日促销、出金季压货）对上他们的现金流节奏，谁就赢底盘——而不是谁便宜 $5。</div></div>
+      <div class="kv"><div class="l" style="font-size:13.5px;color:var(--ink)">
+        <b style="color:var(--accent2)">② 中高端不是配置升级，是人群结构升级。</b>
+        CN6c 的 114 万 L4 中产才是收入价值来源，15–20 万原点专业人士只负责势能。三星在 $250+ 只有水货、无官方售后——这是几内亚唯一一个<b>结构性有利于 TECNO</b> 的价位段。</div></div>
+      <div class="kv"><div class="l" style="font-size:13.5px;color:var(--ink)">
+        <b style="color:var(--warm)">③ 最大的未被开发人群是城市女性与 18 岁首购潮。</b>
+        0–14 岁占 40.9%、TikTok 女性仅占 30.6%——一个是最确定的增量池，一个是最明显的空白区。用大疆 Pocket 式的最小成本试水（配色 + 固件 + 匹配渠道）验证，比再打一轮价格战的 ROI 高得多。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S9 校准器 ============ -->
+<section id="s9">
+  <div class="card" style="border-top:4px solid var(--warm)">
+    <h2><span class="no" style="background:linear-gradient(135deg,#e8833a,#d9a13c)">◉</span>容量校准器：把推演版改成实测版</h2>
+    <p class="lead">把你手上的<b>逐机型 SO / 激活数据</b>填进去，下方价位段容量、我方份额、三线阵型汇总以及第 ② 页的容量表会<b>即时重算</b>。改动会自动保存在本浏览器，下次打开还在。</p>
+
+    <h3>一、全局参数</h3>
+    <div class="cal">
+      <div><label>智能机年度大盘（台）</label><input id="g_total" type="number" value="800000"></div>
+      <div><label>功能机年度大盘（台）</label><input id="g_fp" type="number" value="600000"></div>
+      <div><label>汇率 GNF / USD</label><input id="g_fx" type="number" value="8750"></div>
+      <div><label>数据口径年份</label><input id="g_yr" type="text" value="2026 全年预估"></div>
+    </div>
+    <div class="note" style="margin-top:10px"><b>口径统一：</b>价位段归档一律用<b>含税零售价 RRP（USD）</b>，不用 FOB——FOB 与消费者感知价差一个渠道加价，用 FOB 归档会把机型撑到错误的价位段。功能机与智能机分开核算，不入智能机大盘。</div>
+
+    <h3>二、我方逐机型数据（TECNO / Infinix / itel）</h3>
+    <div class="tw"><table class="ed">
+      <thead><tr>
+        <th style="width:180px">机型</th><th style="width:110px">含税 RRP（USD）</th>
+        <th style="width:130px">年度 SO / 激活（台）</th><th style="width:130px">自动归档价位段</th>
+        <th style="width:110px">占段内我方比</th><th style="width:60px"></th>
+      </tr></thead>
+      <tbody id="mdl"></tbody>
+    </table></div>
+    <div class="btnrow">
+      <button class="btn" id="addrow">+ 新增机型行</button>
+      <button class="btn gh" id="reset">恢复默认值</button>
+      <button class="btn gh" id="csv">导出 CSV</button>
+      <span class="saved" id="saved">已保存到本浏览器</span>
+    </div>
+    <div class="note" style="margin-top:12px"><b>表内为示例默认值</b>（根据你已知的 roadmap 与 AOP 推演填入，非实测）。请用几内亚 2025–2026 逐机型实际数据逐行替换。</div>
+
+    <h3>三、市场容量校准（可直接改写）</h3>
+    <div class="tw"><table class="ed">
+      <thead><tr>
+        <th style="width:150px">价位段</th><th style="width:112px">市场容量（台）</th>
+        <th style="width:150px">占大盘比重</th><th style="width:78px">vs 推演</th>
+        <th style="width:96px">我方台数</th><th style="width:150px">我方份额</th>
+        <th>主力人群</th>
+      </tr></thead>
+      <tbody id="bnd"></tbody>
+      <tfoot><tr style="background:#eef3f8;font-weight:700">
+        <td>合计</td><td id="f_cap">—</td><td id="f_pct">100%</td><td>—</td>
+        <td id="f_own">—</td><td id="f_shr">—</td><td id="f_chk">—</td>
+      </tr></tfoot>
+    </table></div>
+
+    <h3>四、三线阵型汇总</h3>
+    <div class="sumcard">
+      <div class="sc" style="border-color:#c2d9ec;background:#f4f9fd">
+        <div class="t">🛡 S1 底部守量线 · $80–130</div>
+        <div class="v" id="s1v">—</div><div class="d" id="s1d">—</div></div>
+      <div class="sc" style="border-color:#a9d9d4;background:#eef7f6">
+        <div class="t">⚔ S2 腰部抢量线 · $130–250</div>
+        <div class="v" id="s2v" style="color:#0aa2a2">—</div><div class="d" id="s2d">—</div></div>
+      <div class="sc" style="border-color:#f2c69c;background:#fff6ee">
+        <div class="t">💎 S3 中高端要利线 · $250+</div>
+        <div class="v" id="s3v" style="color:#c1701f">—</div><div class="d" id="s3d">—</div></div>
+      <div class="sc">
+        <div class="t">📱 我方智能机总份额</div>
+        <div class="v" id="tv">—</div><div class="d" id="td">—</div></div>
+    </div>
+
+    <h3>五、校准后的结构预警</h3>
+    <div id="warn"></div>
+  </div>
+</section>
+
+<!-- ============ S8 来源 ============ -->
+<section id="s8">
+  <div class="card">
+    <h2><span class="no">8</span>数据来源与口径说明</h2>
+    <h3>方法论来源</h3>
+    <p class="src">《用户洞察操盘策略》四阶段课程学习总结（内部学习资料，2026年7月）：五步 AI 对话法、目标群体四道筛子、三圈用户模型、三维五指标、四种人群找法、用户四象限、GTM 四步、5A 五场战争、Delta 机会命题、华为消费者地图 1.0/2.0 与大疆 Pocket 案例。</p>
+
+    <h3>几内亚外部数据（实测）</h3>
+    <p class="src">
+      <b>人口与城市化：</b><a href="https://guineenews.org/2026/02/25/rgph-4-en-guinee-les-premiers-chiffres-devoilent-un-pays-jeune-et-en-pleine-expansion/" target="_blank">Guinéenews · RGPH-4 普查初步结果（总人口 17,521,167、城镇化 38.7%）</a>；<a href="https://www.citypopulation.de/en/guinea/admin/kankan/41__kankan/" target="_blank">citypopulation.de · 康康大区人口</a>；<a href="https://openfactbook.org/countries/guinea/" target="_blank">CIA World Factbook · 年龄结构</a><br>
+      <b>就业与非正规经济：</b><a href="https://www.ecofinagency.com/news-services/1512-51410-guinea-employment-rate-hits-52-as-informality-dominates-labour-market" target="_blank">Ecofin Agency · 就业率 52%、非正规 77.4%</a>；<a href="https://documents1.worldbank.org/curated/en/259311613547124114/txt/Main-Report.txt" target="_blank">World Bank · 领薪劳动者占 8.5%、92% 私企为微型企业</a><br>
+      <b>收入与工资：</b><a href="https://africarrieres.com/guinea/en/guide/marche-emploi/salary-guide" target="_blank">Africarrières · 分职业薪资指南</a>；<a href="https://eiti.org/sites/default/files/2022-04/Guinea%202019-2020%20EITI%20Report.pdf" target="_blank">EITI Guinea 2019-2020 · 黄金矿业人均年收入 $3,107.75</a>；<a href="https://www.zidisha.org/project/taxi-moto" target="_blank">Zidisha · 摩的司机收入案例</a>；<a href="https://www.delvedatabase.org/uploads/resources/Technical-Mission-to-the-Artisanal-Gold-Mines-in-Upper-Guinea.pdf" target="_blank">DELVE Database · 上几内亚艺采金矿实地调研</a><br>
+      <b>贫困与消费结构：</b><a href="https://documents1.worldbank.org/curated/en/099023301062512700/pdf/IDU-9594336c-a66f-49cc-9bf9-086a3223cf60.pdf" target="_blank">World Bank Poverty &amp; Equity Brief · 贫困线分布</a>；<a href="https://www.stat-guinee.org/images/Documents/Publications/INS/rapports_enquetes/INS_Rapport_Final_EHCVM%20GUINEE_01_03_2021.pdf" target="_blank">几内亚国家统计局 INS · EHCVM 家庭生活水平调查（食品支出占 56.7%）</a><br>
+      <b>数字与通信：</b><a href="https://datareportal.com/reports/digital-2025-guinea" target="_blank">DataReportal · Digital 2025 Guinea（移动连接 95.1%、互联网 26.5%、TikTok +132%、性别分布）</a>；<a href="https://www.itu.int/en/ITU-D/Statistics/Documents/ICT_Prices/ITU_ICTPriceBaskets_Allowance_2025.xlsx" target="_blank">ITU · ICT 价格篮子 2025（$4.6–5.2/GB）</a>；<a href="https://gs.statcounter.com/vendor-market-share/mobile/guinea" target="_blank">StatCounter · 几内亚手机厂商份额</a><br>
+      <b>移动支付与侨汇：</b><a href="https://www.ecofinagency.com/news-digital/1802-53017-coris-bank-enters-guinea-s-mobile-money-market" target="_blank">Ecofin Agency · Orange 占移动金融 92%、渗透率 23%（ARPT 数据）</a>；<a href="https://www.theglobaleconomy.com/Guinea/remittances/" target="_blank">TheGlobalEconomy · 侨汇 4.97 亿美元（世行口径）</a><br>
+      <b>节庆消费：</b><a href="https://guineenews.org/2025/06/02/tabaski-des-prix-stables-mais-une-demande-timide-dans-les-parcs-animaliers-de-conakry/" target="_blank">Guineenews · Tabaski 牲畜价格</a>；<a href="https://www.guinee360.com/23/05/2026/tabaski-en-guinee-1-500-moutons-a-prix-reduits-pour-freiner-la-flambee-des-couts/" target="_blank">Guinee360 · Opération Tabaski 2026</a><br>
+      <b>汇率：</b><a href="https://fr.tradingeconomics.com/guinea/currency" target="_blank">Trading Economics · GNF/USD ≈ 8,750–8,780</a>
+    </p>
+
+    <h3>内部数据（来自你的几内亚国家盘）</h3>
+    <p class="src">2026 年智能机大盘约 80 万台（同比 -15%）· 三线阵型 S1 $80–130 / S2 $130–200 / S3 $250+ · KO2 FOB $95–96、KN3 清尾 $105、KN4 7月 FOB $143、三星 A17 涨价后 $124–128 · CN6c 定位 $250–350、目标日销 50 台/峰值 80 台/生命周期 1.2 万台 · CN6c 首销问卷 38 份（设计 63%、三星转化 53%、Tecno 升级 37%、iPhone 转化 11%、社媒获知 68%）· 441 家门店月均单产约 64 台 · 25 家 MD 评估/18 家合格 · 104 家核心门店预分配 2,944 台，康康+科纳克里占 92%。</p>
+
+    <div class="note"><b>使用建议：</b>本图的<b>人口分层比例</b>与<b>价位段容量</b>为建模估算，是"量级参考"而非精确值。落地前建议做两件事：① 用几内亚 2025–2026 逐机型 SO/激活数据回校准第 ② 页的价位段容量；② 在核心城市与康康做一次 200–300 份的定量问卷，验证 L3/L4 的收入分布与手机预算上限，把本图从"推演版"升级为"实测版"。</div>
+  </div>
+</section>
+
+<footer>几内亚消费者地图 · 2026年7月 · 基于《用户洞察操盘策略》四阶段方法论构建 ｜ 估算数据仅供决策参考，请以内部实测数据校准</footer>
+</div>
+
+<script>
+document.querySelectorAll('.nav button').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('.nav button').forEach(function(x){x.classList.remove('on');});
+    document.querySelectorAll('section').forEach(function(s){s.classList.remove('on');});
+    b.classList.add('on');
+    var el = document.getElementById(b.getAttribute('data-t'));
+    if(el){el.classList.add('on');}
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+/* ---------- 容量校准器 ---------- */
+var BANDS=[
+ {id:'P1',name:'P1 入门智能 $50–80',lo:0,hi:80,est:160000,grp:'',seg:'L2 温饱层首次智能机'},
+ {id:'P2',name:'P2 底部主力 $80–130',lo:80,hi:130,est:360000,grp:'S1',seg:'L3 小康层 + L2 跳档'},
+ {id:'P3',name:'P3 腰部 $130–200',lo:130,hi:200,est:180000,grp:'S2',seg:'L3 上层 + L4 务实型'},
+ {id:'P4',name:'P4 空档段 $200–250',lo:200,hi:250,est:40000,grp:'S2',seg:'L4 中产下沿'},
+ {id:'P5',name:'P4+ 中高端 $250–350',lo:250,hi:350,est:50000,grp:'S3',seg:'L4 中产主战场 + L5'},
+ {id:'P6',name:'P5 高端 $350+',lo:350,hi:99999,est:16000,grp:'S3',seg:'L5 / L6'}
+];
+var DEF_MODELS=[
+ {n:'POP 入门 / itel A 系',p:70,v:25000},
+ {n:'Infinix Smart / Hot',p:95,v:18000},
+ {n:'KO2 64+3',p:110,v:42000},
+ {n:'KO2 64+4',p:120,v:15000},
+ {n:'KN3 64+4（清尾）',p:105,v:20000},
+ {n:'KN4 128+4 / SPARK 50',p:175,v:19976},
+ {n:'KO3 128+4（待补位）',p:215,v:13000},
+ {n:'CN5c（清尾）',p:300,v:10000},
+ {n:'CN6c（Camon Slim）',p:320,v:12000}
+];
+var KEY='gn_consumer_map_calib_v1';
+var models=[],caps={};
+
+function fmt(n){ n=Math.round(n||0); return n.toLocaleString('en-US'); }
+function wan(n){ return (Math.round((n||0)/1000)/10).toFixed(1)+'万台'; }
+function bandOf(p){ p=parseFloat(p)||0; for(var i=0;i<BANDS.length;i++){ if(p<BANDS[i].hi) return BANDS[i]; } return BANDS[BANDS.length-1]; }
+function num(id){ var e=document.getElementById(id); return parseFloat(e&&e.value)||0; }
+
+function loadState(){
+  var raw=null; try{ raw=localStorage.getItem(KEY);}catch(e){}
+  if(raw){ try{ var s=JSON.parse(raw);
+      models=s.models||DEF_MODELS.slice();
+      caps=s.caps||{};
+      if(s.g){ ['g_total','g_fp','g_fx','g_yr'].forEach(function(k){ if(s.g[k]!=null){var el=document.getElementById(k); if(el) el.value=s.g[k];} }); }
+      return; }catch(e){}
+  }
+  models=JSON.parse(JSON.stringify(DEF_MODELS)); caps={};
+}
+function saveState(){
+  var g={}; ['g_total','g_fp','g_fx','g_yr'].forEach(function(k){var el=document.getElementById(k); if(el) g[k]=el.value;});
+  try{ localStorage.setItem(KEY,JSON.stringify({models:models,caps:caps,g:g}));
+    var s=document.getElementById('saved'); s.classList.add('on'); clearTimeout(window._st);
+    window._st=setTimeout(function(){s.classList.remove('on');},1400);
+  }catch(e){}
+}
+
+function renderModels(){
+  var tb=document.getElementById('mdl'); tb.innerHTML='';
+  models.forEach(function(m,i){
+    var b=bandOf(m.p);
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td><input class="txt" data-i="'+i+'" data-f="n" value="'+String(m.n).replace(/"/g,'&quot;')+'"></td>'+
+      '<td><input type="number" data-i="'+i+'" data-f="p" value="'+m.p+'"></td>'+
+      '<td><input type="number" data-i="'+i+'" data-f="v" value="'+m.v+'"></td>'+
+      '<td style="text-align:center"><span class="tag t-rad">'+b.id+'</span> <span style="color:#8595a6;font-size:11.5px">'+b.name.split(' ')[1]+'</span></td>'+
+      '<td class="mshare" style="text-align:right;color:#4a5b6e">—</td>'+
+      '<td style="text-align:center"><button class="btn del" data-d="'+i+'">删除</button></td>';
+    tb.appendChild(tr);
+  });
+}
+
+function calc(){
+  var total=num('g_total')||1;
+  var own={}, ownTotal=0;
+  BANDS.forEach(function(b){ own[b.id]=0; });
+  models.forEach(function(m){ var b=bandOf(m.p); own[b.id]+=(parseFloat(m.v)||0); ownTotal+=(parseFloat(m.v)||0); });
+
+  // model share within band
+  var rows=document.querySelectorAll('#mdl tr');
+  models.forEach(function(m,i){
+    var b=bandOf(m.p); var d=own[b.id]||1;
+    var cell=rows[i]&&rows[i].querySelector('.mshare');
+    if(cell) cell.textContent=((parseFloat(m.v)||0)/d*100).toFixed(0)+'%';
+  });
+
+  var capTotal=0;
+  BANDS.forEach(function(b){ capTotal+=(caps[b.id]!=null?caps[b.id]:b.est); });
+
+  var tb=document.getElementById('bnd'); tb.innerHTML='';
+  var grp={S1:{c:0,o:0},S2:{c:0,o:0},S3:{c:0,o:0}};
+  BANDS.forEach(function(b){
+    var cap=(caps[b.id]!=null?caps[b.id]:b.est);
+    var pct=capTotal?cap/capTotal*100:0;
+    var estPct=b.est/806000*100;
+    var dp=pct-estPct;
+    var shr=cap?own[b.id]/cap*100:0;
+    if(b.grp){ grp[b.grp].c+=cap; grp[b.grp].o+=own[b.id]; }
+    var cls=Math.abs(dp)<1?'eq':(dp>0?'up':'dn');
+    var sign=dp>0?'+':'';
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td style="white-space:nowrap"><b>'+b.name+'</b>'+(b.grp?' <span class="tag t-est">'+b.grp+'</span>':'')+'</td>'+
+      '<td><input type="number" data-b="'+b.id+'" value="'+cap+'"></td>'+
+      '<td><div style="display:flex;align-items:center;gap:7px"><div class="gbar" style="flex:1"><i style="width:'+Math.min(100,pct*2)+'%"></i></div><b style="font-size:12.4px;width:44px;text-align:right">'+pct.toFixed(1)+'%</b></div></td>'+
+      '<td style="text-align:right"><span class="dlt '+cls+'">'+sign+dp.toFixed(1)+'pp</span></td>'+
+      '<td style="text-align:right;font-weight:700">'+fmt(own[b.id])+'</td>'+
+      '<td><div style="display:flex;align-items:center;gap:7px"><div class="gbar own" style="flex:1"><i style="width:'+Math.min(100,shr)+'%"></i></div><b style="font-size:12.4px;width:44px;text-align:right;color:#c1701f">'+shr.toFixed(1)+'%</b></div></td>'+
+      '<td style="font-size:12.2px;color:#4a5b6e">'+b.seg+'</td>';
+    tb.appendChild(tr);
+  });
+
+  document.getElementById('f_cap').textContent=fmt(capTotal);
+  document.getElementById('f_own').textContent=fmt(ownTotal);
+  document.getElementById('f_shr').textContent=(capTotal?(ownTotal/capTotal*100).toFixed(1):'0')+'%';
+  var gap=capTotal-total;
+  document.getElementById('f_chk').innerHTML= Math.abs(gap)/(total||1)<0.02
+    ? '<span style="color:#1d7a3c">✓ 与大盘一致</span>'
+    : '<span style="color:#c0392b">⚠ 分段合计与大盘差 '+fmt(gap)+' 台，请调平</span>';
+
+  function setSum(k,el1,el2){
+    var g=grp[k];
+    document.getElementById(el1).textContent=g.c?wan(g.c)+' · 我方 '+(g.o/g.c*100).toFixed(1)+'%':'—';
+    document.getElementById(el2).textContent='市场 '+fmt(g.c)+' 台 ｜ 我方 '+fmt(g.o)+' 台';
+  }
+  setSum('S1','s1v','s1d'); setSum('S2','s2v','s2d'); setSum('S3','s3v','s3d');
+  document.getElementById('tv').textContent=(capTotal?(ownTotal/capTotal*100).toFixed(1):'0')+'%';
+  document.getElementById('td').textContent='我方 '+fmt(ownTotal)+' 台 ／ 市场 '+fmt(capTotal)+' 台';
+
+  // 回写第②页容量列
+  BANDS.forEach(function(b){
+    var el=document.getElementById('cap-'+b.id); if(!el) return;
+    var cap=(caps[b.id]!=null?caps[b.id]:b.est);
+    var pct=capTotal?(cap/capTotal*100):0;
+    var edited=(caps[b.id]!=null);
+    var txt=wan(cap)+'（'+pct.toFixed(0)+'%）';
+    var extra=(b.id==='P2')?'<br>最大量盘':'';
+    el.innerHTML=(b.id==='P2'?'<b>'+txt+'</b>':txt)+extra+
+      (edited?' <span class="t-real tag">实测</span>':'');
+  });
+
+  renderWarn(own,grp,capTotal,ownTotal);
+  saveState();
+}
+
+function renderWarn(own,grp,capTotal,ownTotal){
+  var w=[];
+  var p2cap=(caps.P2!=null?caps.P2:BANDS[1].est);
+  var s1=p2cap?own.P2/p2cap*100:0;
+  if(s1<30) w.push(['#c0392b','底盘份额 '+s1.toFixed(1)+'% — 低于 30% 警戒线',
+    '$80–130 是最大量盘，也是三星 A06/A07 借道迪拜 PI 的主战场。底盘份额跌破 30% 意味着"底盘失守 = 全年份额失守"的因果链已经启动，KO2 锁价与货权收编必须同步推进，不能只做其中一件。']);
+  else w.push(['#1d7a3c','底盘份额 '+s1.toFixed(1)+'% — 守住基本盘',
+    '继续用固定汇率/返利授权维持价格稳定性，把资源压在 A4 行动环节（发薪日、出金季），而不是继续降价。']);
+
+  var p4cap=(caps.P4!=null?caps.P4:BANDS[3].est);
+  if(own.P4/(p4cap||1)<0.15) w.push(['#e8833a','$200–250 断档仍未补位（我方仅 '+fmt(own.P4)+' 台）',
+    '这一段对应 L3 上层 + L4 下沿约 60 万人，是 KN4 与 CN6c 之间唯一的升级承接口。若 KO3 128+4 不进场，这批人只会外流到三星 A17 上探或直接被二手 iPhone 截走。']);
+
+  var s3cap=grp.S3.c, s3own=grp.S3.o;
+  var s3shr=s3cap?s3own/s3cap*100:0;
+  if(s3shr>25) w.push(['#0aa2a2','中高端份额 '+s3shr.toFixed(1)+'% — 蓝海已跑通',
+    '$250+ 三星只有迪拜水货、无官方售后，这是几内亚唯一结构性有利于 TECNO 的价位段。资源应从"抢量"切到"守势能"：原点用户（城市专业人士与头部店主）的形象/社会价值考核，不要用销量指标压。']);
+  else w.push(['#e8833a','中高端份额 '+s3shr.toFixed(1)+'% — 蓝海尚未吃下',
+    'CN5c 已验证 $300+ 能跑通，问题在激活而非铺货。核心动作是科纳克里/康康的体验阵地与社媒两级传播，而不是继续压货给 MD。']);
+
+  var mixHi=(grp.S3.o)/(ownTotal||1)*100;
+  w.push([mixHi<8?'#c0392b':'#1d7a3c','我方 $250+ 结构占比 '+mixHi.toFixed(1)+'%',
+    '中高端占自身销量的结构比直接决定毛利率。低于 8% 时，全年毛利率目标基本只能靠底部提价实现——而底部提价又会扩大与三星的价差，形成反向循环。']);
+
+  document.getElementById('warn').innerHTML=w.map(function(x){
+    return '<div class="delta" style="border-left-color:'+x[0]+';background:#fbfcfd">'+
+      '<h4 style="color:'+x[0]+'">'+x[1]+'</h4><p>'+x[2]+'</p></div>';
+  }).join('');
+}
+
+function bindCalib(){
+  loadState(); renderModels(); calc();
+
+  document.getElementById('mdl').addEventListener('input',function(e){
+    var t=e.target; if(t.dataset.i==null) return;
+    var i=+t.dataset.i, f=t.dataset.f;
+    models[i][f]=(f==='n')?t.value:(parseFloat(t.value)||0);
+    if(f==='p'){ renderModels(); }
+    calc();
+  });
+  document.getElementById('mdl').addEventListener('click',function(e){
+    if(e.target.dataset.d==null) return;
+    models.splice(+e.target.dataset.d,1); renderModels(); calc();
+  });
+  document.getElementById('bnd').addEventListener('input',function(e){
+    if(!e.target.dataset.b) return;
+    caps[e.target.dataset.b]=parseFloat(e.target.value)||0;
+    var pos=e.target.selectionStart; var id=e.target.dataset.b;
+    calc();
+    var again=document.querySelector('#bnd input[data-b="'+id+'"]');
+    if(again){ again.focus(); try{again.setSelectionRange(pos,pos);}catch(x){} }
+  });
+  ['g_total','g_fp','g_fx','g_yr'].forEach(function(k){
+    document.getElementById(k).addEventListener('input',calc);
+  });
+  document.getElementById('addrow').addEventListener('click',function(){
+    models.push({n:'新机型',p:120,v:0}); renderModels(); calc();
+  });
+  document.getElementById('reset').addEventListener('click',function(){
+    models=JSON.parse(JSON.stringify(DEF_MODELS)); caps={};
+    document.getElementById('g_total').value=800000;
+    document.getElementById('g_fp').value=600000;
+    document.getElementById('g_fx').value=8750;
+    document.getElementById('g_yr').value='2026 全年预估';
+    renderModels(); calc();
+  });
+  document.getElementById('csv').addEventListener('click',function(){
+    var L=['几内亚消费者地图 · 容量校准导出,,,'];
+    L.push('口径,'+document.getElementById('g_yr').value+',智能机大盘,'+num('g_total'));
+    L.push('');
+    L.push('机型,含税RRP USD,年度SO/激活,归档价位段');
+    models.forEach(function(m){ L.push('"'+m.n+'",'+m.p+','+m.v+','+bandOf(m.p).id); });
+    L.push('');
+    L.push('价位段,市场容量,占比%,我方台数,我方份额%');
+    var capTotal=0; BANDS.forEach(function(b){capTotal+=(caps[b.id]!=null?caps[b.id]:b.est);});
+    BANDS.forEach(function(b){
+      var cap=(caps[b.id]!=null?caps[b.id]:b.est), o=0;
+      models.forEach(function(m){ if(bandOf(m.p).id===b.id) o+=(parseFloat(m.v)||0); });
+      L.push('"'+b.name+'",'+cap+','+(cap/capTotal*100).toFixed(1)+','+o+','+(cap?(o/cap*100).toFixed(1):0));
+    });
+    var blob=new Blob(['\ufeff'+L.join('\n')],{type:'text/csv;charset=utf-8;'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download='几内亚价位段容量校准.csv'; a.click();
+  });
+}
+bindCalib();
+
+</script>
+</body>
+</html>
